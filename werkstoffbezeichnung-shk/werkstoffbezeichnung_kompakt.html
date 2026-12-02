@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Werkstoffbezeichnung – Kompakt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #38bdf8;
+        }
+        
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+            color: #cbd5e1;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #0ea5e9, #22c55e);
+            height: 30px;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .module-card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+        
+        .module-card:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+        }
+        
+        /* Module 5 und 6 farblich dezent abgesetzt (dunkles Indigo) */
+        .module-card.advanced-card {
+            background: #16122c;
+            border-color: #4c1d95;
+        }
+        
+        .module-card.advanced-card:hover:not(.locked) {
+            border-color: #a855f7;
+            box-shadow: 0 8px 15px rgba(168, 85, 247, 0.2);
+        }
+        
+        .module-card.completed {
+            border-color: #22c55e !important;
+        }
+        
+        .module-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #22c55e;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .module-card.locked {
+            background: #0f111a;
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        
+        .module-card.locked::before {
+            content: "🔒";
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 20px;
+        }
+        
+        .module-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .module-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+        
+        .module-description {
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .module-content {
+            display: none;
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .module-content.active {
+            display: block;
+        }
+        
+        .module-content h2 {
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+        
+        .module-content h3 {
+            color: #38bdf8;
+            font-size: 24px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .module-content p {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        /* Nebeneinander-Layout für Code und UML */
+        .split-layout {
+            display: table;
+            width: 100%;
+            margin: 20px 0;
+            table-layout: fixed;
+        }
+        
+        .split-cell-code {
+            display: table-cell;
+            width: 55%;
+            vertical-align: top;
+            padding-right: 20px;
+        }
+        
+        .split-cell-diagram {
+            display: table-cell;
+            width: 45%;
+            vertical-align: top;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.4);
+        }
+        
+        @media (max-width: 850px) {
+            .split-layout, .split-cell-code, .split-cell-diagram {
+                display: block;
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Visual Studio Code Dark Highlighting mit Zeilenumbrüchen */
+        .code-block {
+            background: #1e1e1e;
+            color: #dcdcdc;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border-left: 4px solid #569cd6;
+            overflow-x: auto;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre; /* Behält Zeilenumbrüche zwingend bei */
+        }
+        
+        .code-keyword { color: #569cd6; }
+        .code-type { color: #4ec9b0; }
+        .code-string { color: #d69d85; }
+        .code-comment { color: #57a64a; font-style: italic; }
+        .code-number { color: #b5cea8; }
+        
+        .info-box {
+            background: #0c4a6e;
+            border-left: 5px solid #0ea5e9;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        
+        .info-box h4 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .info-box p {
+            color: #e2e8f0;
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+        
+        /* Farbschema für das Quiz bleibt in allen Modulen identisch */
+        .quiz-section {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            border: 1px solid #334155;
+        }
+        
+        .quiz-section h3 {
+            color: #e2e8f0;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-question {
+            background: #1e293b;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #334155;
+        }
+        
+        .quiz-question.correct {
+            border-color: #22c55e;
+            background: #064e3b;
+        }
+        
+        .quiz-question.wrong {
+            border-color: #ef4444;
+            background: #7f1d1d;
+        }
+        
+        .quiz-question p {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #f8fafc;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            background: #334155;
+            transition: background 0.2s, transform 0.1s;
+        }
+        
+        .quiz-option:hover {
+            background: #475569;
+            transform: scale(1.01);
+        }
+        
+        .quiz-option input {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .quiz-option label {
+            cursor: pointer;
+            color: #f1f5f9;
+            width: 100%;
+        }
+        
+        .quiz-feedback {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: #10b981;
+            color: white;
+        }
+        
+        .quiz-feedback.wrong {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+        
+        .btn-back {
+            background: #64748b;
+            margin-right: 10px;
+        }
+        
+        .btn-back:hover {
+            background: #475569;
+        }
+        
+        .badge {
+            display: none;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+        
+        .badge.show {
+            display: block;
+        }
+        
+        .badge h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .badge-icon {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        ul li, ol li {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #1f2937;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #374151;
+        }
+        
+        th {
+            background: #111827;
+            color: #38bdf8;
+        }
+        
+        tr:nth-child(even) {
+            background: #283548;
+        }
+        
+        /* UML Design via SVG */
+        .uml-class-box {
+            fill: #1e293b;
+            stroke: #38bdf8;
+            stroke-width: 2;
+        }
+        .uml-text {
+            fill: #f8fafc;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+        }
+        .uml-title {
+            font-weight: bold;
+            fill: #38bdf8;
+        }
+        .uml-line {
+            stroke: #334155;
+            stroke-width: 1.5;
+        }
+        .uml-arrow {
+            stroke: #38bdf8;
+            stroke-width: 2;
+            fill: #0f172a;
+        }
+        .uml-arrow-conflict {
+            stroke: #ef4444;
+            stroke-width: 2;
+            fill: #7f1d1d;
+            stroke-dasharray: 4;
+        }
+    
+        .table-wrap { overflow-x: auto; }
+        .table-wrap table { min-width: 420px; }
+        .sketch {
+            text-align: center;
+            margin: 25px 0;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+        }
+        .sketch svg { width: 100%; max-width: 560px; height: auto; }
+        .sketch .caption { font-size: 14px; color: #94a3b8; margin: 10px 0 0 0; }
+        .book-box {
+            background: #3b2a0a;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        .book-box h4 { color: #fbbf24; margin-bottom: 10px; font-size: 18px; }
+        .book-box p { color: #fde68a; font-size: 16px; margin-bottom: 0; }
+        .formula {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            color: #e2e8f0;
+            font-size: 18px;
+            line-height: 1.9;
+        }
+        .ok { color: #4ade80; font-weight: bold; }
+        .nok { color: #f87171; font-weight: bold; }
+        .header .book-hint {
+            display: inline-block;
+            margin-top: 15px;
+            background: #3b2a0a;
+            border: 1px solid #f59e0b;
+            color: #fde68a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .progress-fill { min-width: fit-content; padding: 0 14px; white-space: nowrap; }
+        @media (max-width: 600px) {
+            .sketch { overflow-x: auto; padding: 15px 10px; }
+            .sketch svg { min-width: 500px; }
+            .module-content { padding: 22px 16px; }
+            .header h1 { font-size: 32px; }
+            .module-content h2 { font-size: 26px; }
+        }
+
+        /* ---------- Aufgabentypen ---------- */
+        .task-head { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .task-type, .task-book {
+            font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+            background: #0f172a; border: 1px solid #475569; color: #cbd5e1;
+        }
+        .task-book { border-color: #f59e0b; color: #fde68a; background: #3b2a0a; }
+        .task-note { color: #94a3b8; font-size: 15px; margin: -5px 0 12px 0; }
+        .quiz-question .sketch { margin: 10px 0 15px 0; }
+        .fields { display: flex; flex-direction: column; gap: 10px; }
+        .field-row {
+            display: grid; grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.3fr);
+            gap: 4px 14px; align-items: center;
+            background: #273449; border: 2px solid transparent; border-radius: 8px; padding: 10px 12px;
+        }
+        .field-row.ok { border-color: #22c55e; }
+        .field-row.bad { border-color: #ef4444; }
+        .field-label { color: #f1f5f9; font-size: 17px; }
+        .field-input { display: flex; align-items: center; gap: 8px; }
+        .field-input input, .field-input select {
+            background: #0f172a; color: #f8fafc; border: 2px solid #475569; border-radius: 6px;
+            font-size: 18px; padding: 8px 10px; font-family: inherit;
+        }
+        .field-input input { width: 9em; font-family: 'Consolas', 'Courier New', monospace; }
+        .field-input select { width: 100%; max-width: 320px; font-size: 16px; }
+        .field-input input:focus, .field-input select:focus { outline: none; border-color: #38bdf8; }
+        .field-input input:disabled, .field-input select:disabled { opacity: 0.85; }
+        .field-pre, .field-unit { color: #cbd5e1; font-size: 17px; }
+        .field-msg { grid-column: 1 / -1; color: #fecaca; font-size: 15px; }
+        .field-msg:empty { display: none; }
+        .order-list { list-style: decimal; margin-left: 28px; }
+        .order-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #273449; border: 2px solid transparent; border-radius: 8px;
+            padding: 8px 10px; margin-bottom: 8px; color: #f1f5f9;
+        }
+        .order-item.ok { border-color: #22c55e; }
+        .order-item.bad { border-color: #ef4444; }
+        .order-btns { display: flex; gap: 6px; flex-shrink: 0; }
+        .order-btns button {
+            background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px;
+            width: 38px; height: 34px; font-size: 15px; cursor: pointer;
+        }
+        .order-btns button:hover:not(:disabled) { background: #475569; }
+        .order-btns button:disabled { opacity: 0.3; cursor: default; }
+        .task-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .btn-check, .btn-new {
+            border: none; border-radius: 8px; padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .btn-check { background: #0ea5e9; color: white; }
+        .btn-check:hover { background: #0284c7; }
+        .btn-new { background: #334155; color: #f1f5f9; border: 1px solid #64748b; }
+        .btn-new:hover { background: #475569; }
+        .quiz-feedback { line-height: 1.6; }
+        @media (max-width: 600px) {
+            .field-row { grid-template-columns: 1fr; }
+            .field-input input { width: 100%; }
+            .quiz-section { padding: 18px 10px; }
+            .quiz-question { padding: 14px 10px; }
+        }
+
+        /* ---------- Werkstoffgruppen (Fehler finden) ---------- */
+        .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; text-align: left; }
+        .group { background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 10px; }
+        .group-name { font-weight: bold; font-size: 15px; margin-bottom: 6px; }
+        .group-item { background: #273449; border-radius: 6px; padding: 5px 8px; margin-top: 5px; font-size: 15px; color: #f1f5f9; }
+        .quiz-question .sketch:has(.groups) { padding: 12px; }
+
+        .name-parts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 20px 0 10px 0; }
+        .name-part { background: #0f172a; border: 2px solid #38bdf8; border-radius: 8px; padding: 8px 14px;
+                     font-family: 'Consolas', 'Courier New', monospace; font-size: 24px; font-weight: bold; color: #f8fafc; text-align: center; }
+        .name-part small { display: block; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: normal; color: #94a3b8; margin-top: 4px; max-width: 150px; }
+        .name-part.p2 { border-color: #fbbf24; } .name-part.p3 { border-color: #22c55e; } .name-part.p4 { border-color: #a855f7; }
+        .situation { background: #1e3a5f; border-left: 5px solid #38bdf8; padding: 18px 20px; border-radius: 5px; margin: 20px 0; }
+        .situation p { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏷️ Werkstoff&shy;bezeichnung 🏷️</h1>
+            <p>Das Wichtigste in Kürze. Am Ende prüfst du einen Lieferschein.</p>
+            <div class="book-hint">📘 Für viele Aufgaben brauchst du dein Tabellenbuch.</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 0%;">0 von 6 Modulen abgeschlossen</div>
+        </div>
+
+        <!-- MODULE GRID -->
+        <div class="module-grid" id="module-grid">
+            <div class="module-card" id="card-1" onclick="openModule(1)">
+                <div class="module-icon">📈</div>
+                <div class="module-title">Modul 1: Zugversuch und Streckgrenze</div>
+                <div class="module-description">Was bedeutet die Zahl 235 in S235JR? Re, Rm und A.</div>
+            </div>
+
+            <div class="module-card" id="card-2" onclick="openModule(2)">
+                <div class="module-icon">🔨</div>
+                <div class="module-title">Modul 2: Kerbschlagarbeit</div>
+                <div class="module-description">Zäh oder spröde? Was bedeutet JR in S235JR?</div>
+            </div>
+
+            <div class="module-card" id="card-3" onclick="openModule(3)">
+                <div class="module-icon">🏷️</div>
+                <div class="module-title">Modul 3: Stähle nach Verwendung</div>
+                <div class="module-description">S235JR, P235GH und DX51D+Z entschlüsseln. Die Entscheidungshilfe.</div>
+            </div>
+
+            <div class="module-card" id="card-4" onclick="openModule(4)">
+                <div class="module-icon">🧪</div>
+                <div class="module-title">Modul 4: Chemische Namen und Werkstoffnummern</div>
+                <div class="module-description">16Mo3, X5CrNi18-10 und 1.4301 entschlüsseln. Mit Teilern rechnen.</div>
+            </div>
+
+            <div class="module-card" id="card-5" onclick="openModule(5)">
+                <div class="module-icon">🫖</div>
+                <div class="module-title">Modul 5: Bezeichnung von Gusseisen</div>
+                <div class="module-description">EN-GJL-200, EN-GJS-400-18-LT und Temperguss entschlüsseln.</div>
+            </div>
+
+            <div class="module-card advanced-card locked" id="card-6" onclick="openModule(6)">
+                <div class="module-icon">📋</div>
+                <div class="module-title">Modul 6: Den Lieferschein prüfen</div>
+                <div class="module-description">Gesperrt. Schließe zuerst die Module 1 bis 5 ab.</div>
+            </div>
+        </div>
+
+        <!-- MODULE CONTENT SECTIONS -->
+        <div id="module-content-container"></div>
+
+        <!-- BADGE -->
+        <div class="badge" id="badge">
+            <div class="badge-icon">🏅</div>
+            <h2>Herzlichen Glückwunsch!</h2>
+            <p style="font-size: 20px;">Du hast alle Grundlagen-Module und das Profi-Modul geschafft.</p>
+            <h2 id="expert-title" style="margin-top: 20px; color: #f8fafc;">LIEFERSCHEIN-PROFI!</h2>
+        </div>
+    </div>
+
+    <script>
+const modules = {
+  "1": {
+    "title": "Modul 1: Zugversuch und Streckgrenze",
+    "content": "\n\n<div class=\"situation\">\n<p><strong>Die Situation:</strong> Du bist Azubi bei der Firma Schneider Haustechnik. Ihr saniert die Heizzentrale und die Trinkwasserleitungen in einem großen Mehrfamilienhaus mit Tiefgarage.</p>\n<p>Die Lieferung vom Großhändler ist da. Auf dem Lieferschein stehen aber nur Abkürzungen und Nummern. Dein Meister, Herr Brandl, sagt:</p>\n<p><em>„Prüf bitte die Lieferung, bevor wir etwas einbauen. Bei einer Position stimmt etwas nicht. Denk dran: In der Tiefgarage wird es im Winter bis zu −20 °C kalt.“</em></p>\n</div>\n\n<div class=\"table-wrap\"><table><tr><th>Kurz</th><th>Name der Tabelle im Tabellenbuch</th><th>Das findest du dort</th></tr><tr><td>T1</td><td>Übliche Stähle</td><td>R<sub>m</sub>, R<sub>eH</sub>, A; Werkstoffnummer → Kurzname</td></tr><tr><td>T2</td><td>Haupt- und Zusatzsymbole für Stähle</td><td>S, P, DX …; Kerbschlagarbeit JR, J2 …; +N, +Z …</td></tr><tr><td>T3</td><td>Stahlgruppen und chemische Zusammensetzung für Stähle</td><td>C, X …; die Teiler</td></tr><tr><td>T4</td><td>Kurznamen von Gusseisen (mit Hinweisen auf mechanische Eigenschaften)</td><td>Aufbau des Namens, L, S, M …, übliche Gusseisen</td></tr></table></div>\n<div class=\"sketch\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Diagramm aus dem Zugversuch</h4><svg viewBox=\"0 0 520 300\" role=\"img\" aria-label=\"Diagramm aus dem Zugversuch mit elastischem Bereich, Streckgrenze, plastischem Bereich, Zugfestigkeit und Bruch\"><defs><marker id=\"arZt\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#94a3b8\"/></marker></defs><rect x=\"62\" y=\"40\" width=\"68\" height=\"218\" fill=\"#0ea5e9\" fill-opacity=\"0.12\"/><rect x=\"130\" y=\"40\" width=\"300\" height=\"218\" fill=\"#f59e0b\" fill-opacity=\"0.08\"/><line x1=\"60\" y1=\"260\" x2=\"490\" y2=\"260\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#arZt)\"/><line x1=\"60\" y1=\"260\" x2=\"60\" y2=\"22\" stroke=\"#94a3b8\" stroke-width=\"2\" marker-end=\"url(#arZt)\"/><text x=\"275\" y=\"288\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Verlängerung des Stabes</text><text x=\"20\" y=\"150\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" transform=\"rotate(-90 20 150)\" font-family=\"Segoe UI, Arial\">Belastung in N/mm²</text><path d=\"M60 260 L130 110 L138 117 L146 109 L154 116 L162 112 C 220 72, 290 58, 330 60 C 370 62, 410 76, 430 96\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><circle cx=\"130\" cy=\"110\" r=\"5\" fill=\"#f8fafc\"/><circle cx=\"330\" cy=\"60\" r=\"5\" fill=\"#f8fafc\"/><path d=\"M424 90 L436 102 M436 90 L424 102\" stroke=\"#f87171\" stroke-width=\"3\"/><text x=\"96\" y=\"235\" fill=\"#7dd3fc\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">elastisch</text><text x=\"280\" y=\"235\" fill=\"#fcd34d\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">plastisch (bleibend verformt)</text><text x=\"142\" y=\"140\" fill=\"#f8fafc\" font-size=\"14\" text-anchor=\"start\" font-family=\"Segoe UI, Arial\">Streckgrenze Re</text><text x=\"330\" y=\"46\" fill=\"#f8fafc\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Zugfestigkeit Rm</text><text x=\"452\" y=\"120\" fill=\"#fca5a5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Bruch</text></svg><p class=\"caption\">Blau: Der Stab federt zurück. Gelb: Der Stab bleibt länger.</p></div>\n<ul>\n<li><strong>Elastisch:</strong> federt zurück wie ein Gummiband.</li>\n<li><strong>Streckgrenze R<sub>e</sub> (im Buch: R<sub>eH</sub>):</strong> ab hier bleibend verformt.</li>\n<li><strong>Zugfestigkeit R<sub>m</sub>:</strong> größte Belastung, danach reißt der Stab.</li>\n<li><strong>Bruchdehnung A:</strong> Verlängerung bis zum Reißen in %. Groß = gut verformbar.</li>\n</ul>\n<div class=\"formula\">Einheit N/mm²: so viel Newton hält 1 mm². &nbsp; F = R<sub>e</sub> · S</div>\n<p>Bauteile wählt man nach <strong>R<sub>e</sub></strong> aus. Im Namen S235JR steht R<sub>e</sub> = 235 N/mm².</p>\n"
+  },
+  "2": {
+    "title": "Modul 2: Kerbschlagarbeit",
+    "content": "\n<div class=\"sketch\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Kerbschlagbiegeversuch (Pendelschlagwerk)</h4><svg viewBox=\"0 0 460 305\" role=\"img\" aria-label=\"Pendelschlagwerk: Hammer startet links oben, schlägt die Probe durch und schwingt rechts weniger hoch\"><defs><marker id=\"arPt\" viewBox=\"0 0 10 10\" refX=\"5\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#fbbf24\"/></marker></defs><rect x=\"215\" y=\"10\" width=\"30\" height=\"20\" rx=\"4\" fill=\"#475569\"/><path d=\"M150 260 L310 260 L300 245 L160 245 z\" fill=\"#334155\"/><rect x=\"196\" y=\"232\" width=\"18\" height=\"14\" fill=\"#64748b\"/><rect x=\"246\" y=\"232\" width=\"18\" height=\"14\" fill=\"#64748b\"/><rect x=\"208\" y=\"222\" width=\"44\" height=\"12\" fill=\"#cbd5e1\"/><path d=\"M226 234 L230 227 L234 234 z\" fill=\"#0f172a\"/><line x1=\"230\" y1=\"32\" x2=\"105\" y2=\"160\" stroke=\"#cbd5e1\" stroke-width=\"5\"/><circle cx=\"98\" cy=\"168\" r=\"20\" fill=\"#94a3b8\"/><line x1=\"230\" y1=\"32\" x2=\"335\" y2=\"178\" stroke=\"#64748b\" stroke-width=\"4\" stroke-dasharray=\"8 6\"/><circle cx=\"341\" cy=\"186\" r=\"20\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><line x1=\"40\" y1=\"228\" x2=\"40\" y2=\"172\" stroke=\"#fbbf24\" stroke-width=\"2\" marker-start=\"url(#arPt)\" marker-end=\"url(#arPt)\"/><line x1=\"30\" y1=\"168\" x2=\"76\" y2=\"168\" stroke=\"#fbbf24\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"400\" y1=\"228\" x2=\"400\" y2=\"190\" stroke=\"#fbbf24\" stroke-width=\"2\" marker-start=\"url(#arPt)\" marker-end=\"url(#arPt)\"/><line x1=\"362\" y1=\"186\" x2=\"410\" y2=\"186\" stroke=\"#fbbf24\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"30\" y1=\"232\" x2=\"420\" y2=\"232\" stroke=\"#fbbf24\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><text x=\"98\" y=\"130\" fill=\"#f8fafc\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Pendelhammer</text><text x=\"48\" y=\"150\" fill=\"#fcd34d\" font-size=\"14\" font-family=\"Segoe UI, Arial\">Fallhöhe</text><text x=\"452\" y=\"214\" fill=\"#fcd34d\" font-size=\"14\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">Steighöhe</text><text x=\"230\" y=\"290\" fill=\"#f8fafc\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Probe mit Kerbe</text></svg><p class=\"caption\">Links: Start. Rechts gestrichelt: so hoch schwingt der Hammer nach dem Schlag.</p></div>\n<ul>\n<li><strong>zäh</strong> = verbiegt sich vor dem Bruch. <strong>spröde</strong> = bricht plötzlich wie Glas.</li>\n<li>Kerbschlagarbeit W<sub>kerb</sub> in <strong>Joule</strong>: viel Joule = zäh, wenig Joule = spröde.</li>\n<li>Je <strong>kälter</strong>, desto spröder wird Stahl.</li>\n</ul>\n<p><strong>Beispiel J2:</strong> J → 27 J, 2 → −20 °C. Also mindestens 27 J bei −20 °C. Tabelle „Haupt- und Zusatzsymbole für Stähle“, kleine Tabelle „Gruppe 1“.</p>\n"
+  },
+  "3": {
+    "title": "Modul 3: Kurznamen von Stählen nach Verwendung",
+    "content": "\n<div class=\"table-wrap\"><table><tr><th>Die Bezeichnung …</th><th>Art</th><th>Tabelle</th></tr><tr><td>beginnt mit S, P, E, L, DC, DD oder DX und einer Zahl (S235JR)</td><td>Kurzname nach Verwendung</td><td>T2</td></tr><tr><td>beginnt mit C und einer Zahl (C22)</td><td>unlegierter Stahl, chemisch</td><td>T3</td></tr><tr><td>beginnt mit einer Zahl, dann chemische Symbole (16Mo3)</td><td>niedriglegierter Stahl, chemisch</td><td>T3</td></tr><tr><td>beginnt mit X (X5CrNi18-10)</td><td>hochlegierter Stahl, chemisch</td><td>T3</td></tr><tr><td>beginnt mit 1. und hat nur Zahlen (1.4301)</td><td>Werkstoffnummer</td><td>T1</td></tr><tr><td>beginnt mit EN-GJ (EN-GJL-200)</td><td>Gusseisen</td><td>T4</td></tr></table></div>\n<div class=\"name-parts\"><div class=\"name-part p1\">S<small>Verwendung</small></div><div class=\"name-part p2\">235<small>R<sub>e</sub> in N/mm²</small></div><div class=\"name-part p3\">JR<small>Gruppe 1</small></div><div class=\"name-part p4\">+N<small>Erzeugnis</small></div></div>\n<ul>\n<li>S = Stahlbau, P = Druckbehälter, DX = Flacherzeugnis (Blech).</li>\n<li>Bei DC, DD, DX ist die Zahl nur eine Kennzahl.</li>\n<li>Hinter dem + stehen Behandlung oder Überzug (+N normalgeglüht, +Z feuerverzinkt).</li>\n<li>H in P235GH (Gruppe 2): für hohe Temperaturen.</li>\n</ul>\n"
+  },
+  "4": {
+    "title": "Modul 4: Chemische Kurznamen und Werkstoffnummern",
+    "content": "\n<div class=\"formula\">C-Zahl : 100 = % Kohlenstoff<br>kein X: Zahl : Teiler = %<br>mit X: Zahl = direkt %</div>\n<p><strong>Beispiele:</strong> 16Mo3 → 0,16 % C, 0,3 % Mo. X5CrNi18-10 → 0,05 % C, 18 % Cr, 10 % Ni.</p>\n<p><strong>Werkstoffnummer 1.4301:</strong> 1 = Stahl, 43 = Stahlgruppe, 01 = Zählnummer. 1.00–1.19 unlegiert, 1.40–1.45 nichtrostend, sonst anderer legierter Stahl.</p>\n<div class=\"book-box\"><h4>📘 Nimm dein Tabellenbuch</h4><p>Teiler: Tabelle „Stahlgruppen und chemische Zusammensetzung für Stähle“. Kurzname zur Nummer: Tabelle „Übliche Stähle“.</p></div>\n"
+  },
+  "5": {
+    "title": "Modul 5: Bezeichnung von Gusseisen",
+    "content": "\n<p>Gusseisen: mehr als 2 % Kohlenstoff, wird gegossen.</p>\n<ul>\n<li><strong>L</strong> = Lamellengrafit → spröde (Kesselglieder)</li>\n<li><strong>S</strong> = Kugelgrafit → zäh (Armaturen, Absperrklappen)</li>\n<li><strong>M</strong> = Temperkohle, Temperguss → zäh (Gewindefittings), W = weiß, B = schwarz</li>\n</ul>\n<div class=\"name-parts\"><div class=\"name-part p1\">EN<small>genormt</small></div><div class=\"name-part p2\">GJ<small>Guss, Eisen</small></div><div class=\"name-part p3\">S<small>Grafit</small></div><div class=\"name-part p4\">400<small>R<sub>m</sub></small></div><div class=\"name-part p1\">18<small>A in %</small></div><div class=\"name-part p2\">LT<small>tiefe Temp.</small></div></div>\n<p><strong>Achtung:</strong> Gusseisen hat die Zugfestigkeit R<sub>m</sub> im Namen, Stahl die Streckgrenze R<sub>e</sub>.</p>\n"
+  },
+  "6": {
+    "title": "Modul 6: Den Lieferschein prüfen",
+    "content": "\n\n<div class=\"situation\">\n<p><strong>Die Situation:</strong> Du bist Azubi bei der Firma Schneider Haustechnik. Ihr saniert die Heizzentrale und die Trinkwasserleitungen in einem großen Mehrfamilienhaus mit Tiefgarage.</p>\n<p>Die Lieferung vom Großhändler ist da. Auf dem Lieferschein stehen aber nur Abkürzungen und Nummern. Dein Meister, Herr Brandl, sagt:</p>\n<p><em>„Prüf bitte die Lieferung, bevor wir etwas einbauen. Bei einer Position stimmt etwas nicht. Denk dran: In der Tiefgarage wird es im Winter bis zu −20 °C kalt.“</em></p>\n</div>\n\n<div class=\"table-wrap\"><table><tr><th>Pos.</th><th>Bezeichnung</th><th>Bauteil</th><th>Einsatzort</th></tr><tr><td>1</td><td><strong>P235GH</strong></td><td>Stahlrohre</td><td>Heizungsleitungen in der Heizzentrale (bis 90 °C)</td></tr><tr><td>2</td><td><strong>1.4401</strong></td><td>Edelstahlrohre mit Pressfittings</td><td>Trinkwasserleitungen im ganzen Haus</td></tr><tr><td>3</td><td><strong>S235JR</strong></td><td>Wandkonsolen für Rohrleitungen</td><td>Tiefgarage (im Winter bis −20 °C)</td></tr><tr><td>4</td><td><strong>DX51D+Z</strong></td><td>Blech für Lüftungskanäle</td><td>Lüftung im Keller</td></tr><tr><td>5</td><td><strong>EN-GJL-200</strong></td><td>Ersatzglieder für den Gliederkessel</td><td>Heizzentrale</td></tr><tr><td>6</td><td><strong>EN-GJS-400-18-LT</strong></td><td>Absperrklappe</td><td>Außenleitung im Hof (Frost möglich)</td></tr><tr><td>7</td><td><strong>EN-GJMW-400-5</strong></td><td>Gewindefittings (Temperguss)</td><td>Heizungsverteiler</td></tr></table></div>\n<p>Achte auf Wasser, Wärme, Kälte und Stöße.</p>\n"
+  }
+};
+
+// =====================================================================
+// Aufgaben für das Modul "Werkstoffbezeichnung" (SHK, Lernfeld 1)
+// Handlungssituation: Lieferschein einer Sanierung prüfen.
+// Hilfsfunktionen aus engine.js. Zahlen bei num-Feldern: ans in Tausendsteln
+// (235 N/mm² -> 235000, 0,13 % -> 130, −20 °C -> -20000).
+// Keine Seitenzahlen nennen, nur Tabellennamen. Keine ganzen Tabellen abschreiben:
+// nur einzelne Werte als Lösungen.
+// =====================================================================
+
+const BASIC_MODULES = [1, 2, 3, 4, 5];
+const UNLOCK_TEXT = {
+    6: 'Prüfe den Lieferschein: Welche Position passt nicht zum Einsatzort?'
+};
+
+const T_STAHL = '„Übliche Stähle“';
+const T_SYMB = '„Haupt- und Zusatzsymbole für Stähle“';
+const T_CHEM = '„Stahlgruppen und chemische Zusammensetzung für Stähle“';
+const T_GUSS = '„Kurznamen von Gusseisen“';
+const BOOK_HINT = ' Die Tabelle findest du über das Inhalts- oder Sachwortverzeichnis.';
+
+const RF = ['richtig', 'falsch'];
+function richtigFalsch(all, n, expl, q) {
+    return function () {
+        return {
+            type: 'match', q: q || 'Richtig oder falsch?', options: RF, items: pickN(all, n),
+            hint: 'Rot markierte Aussagen hast du noch falsch eingeschätzt. Lies den Lerntext dazu noch einmal.',
+            explanation: expl
+        };
+    };
+}
+function pct(x) { return num(x); }               // 0.13 -> "0,13"
+function t1000(x) { return Math.round(x * 1000); }
+function grad(t) { return (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t) + ' °C'; }
+const NUMS = ['1', '2', '3', '4', '5'];
+
+// =====================================================================
+// Skizze: Diagramm aus dem Zugversuch (Nummern zufällig verteilt)
+// =====================================================================
+const F = 'font-family="Segoe UI, Arial"';
+function badge(x, y, n) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>' +
+           '<text x="' + x + '" y="' + (y + 6) + '" fill="#fbbf24" font-size="16" font-weight="bold" text-anchor="middle" ' + F + '>' + n + '</text>';
+}
+const ZUG_BASE =
+    '<defs><marker id="arZ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>' +
+    '<rect x="62" y="40" width="68" height="218" fill="#0ea5e9" fill-opacity="0.12"/>' +
+    '<rect x="130" y="40" width="300" height="218" fill="#f59e0b" fill-opacity="0.08"/>' +
+    '<line x1="60" y1="260" x2="490" y2="260" stroke="#94a3b8" stroke-width="2" marker-end="url(#arZ)"/>' +
+    '<line x1="60" y1="260" x2="60" y2="22" stroke="#94a3b8" stroke-width="2" marker-end="url(#arZ)"/>' +
+    '<text x="275" y="288" fill="#cbd5e1" font-size="14" text-anchor="middle" ' + F + '>Verlängerung des Stabes</text>' +
+    '<text x="20" y="150" fill="#cbd5e1" font-size="14" text-anchor="middle" transform="rotate(-90 20 150)" ' + F + '>Belastung in N/mm²</text>' +
+    '<path d="M60 260 L130 110 L138 117 L146 109 L154 116 L162 112 C 220 72, 290 58, 330 60 C 370 62, 410 76, 430 96" fill="none" stroke="#38bdf8" stroke-width="3"/>' +
+    '<circle cx="130" cy="110" r="5" fill="#f8fafc"/><circle cx="330" cy="60" r="5" fill="#f8fafc"/>' +
+    '<path d="M424 90 L436 102 M436 90 L424 102" stroke="#f87171" stroke-width="3"/>';
+// Positionen für die Nummern: elastisch, Re, plastisch, Rm, Bruch
+const ZUG_POS = [[95, 215], [108, 92], [260, 170], [330, 32], [462, 96]];
+const ZUG_TERMS = ['elastischer Bereich', 'Streckgrenze Re', 'plastischer Bereich', 'Zugfestigkeit Rm', 'Bruch'];
+function zugDiagramTask() {
+    const nums = shuffle(NUMS);
+    let svg = '<svg viewBox="0 0 520 300" role="img" aria-label="Diagramm aus dem Zugversuch mit fünf Nummern">' + ZUG_BASE;
+    ZUG_POS.forEach((p, k) => { svg += badge(p[0], p[1], nums[k]); });
+    svg += '</svg>';
+    const items = ZUG_TERMS.map((term, k) => ({ left: 'Nummer ' + nums[k], answer: term }))
+        .sort((a, b) => a.left.localeCompare(b.left));
+    return {
+        type: 'match', shuffle: false, svg,
+        q: 'Das Diagramm zeigt einen Zugversuch. Welcher Begriff gehört zu welcher Nummer?',
+        options: ZUG_TERMS, items,
+        hint: 'Zuerst steigt die Linie gerade an (elastisch). Am Knick ist die Streckgrenze. Der höchste Punkt ist die Zugfestigkeit. Am Ende reißt der Stab.',
+        explanation: 'Gerader Anstieg = elastischer Bereich. Knick = Streckgrenze Re. Danach plastischer Bereich bis zum höchsten Punkt = Zugfestigkeit Rm. Am Ende: Bruch.'
+    };
+}
+
+// =====================================================================
+// Skizze: Pendelschlagwerk (Nummern zufällig verteilt)
+// =====================================================================
+const PENDEL_BASE =
+    '<defs><marker id="arP" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/></marker></defs>' +
+    '<rect x="215" y="10" width="30" height="20" rx="4" fill="#475569"/>' +
+    '<path d="M150 260 L310 260 L300 245 L160 245 z" fill="#334155"/>' +
+    '<rect x="196" y="232" width="18" height="14" fill="#64748b"/><rect x="246" y="232" width="18" height="14" fill="#64748b"/>' +
+    '<rect x="208" y="222" width="44" height="12" fill="#cbd5e1"/><path d="M226 234 L230 227 L234 234 z" fill="#0f172a"/>' +
+    '<line x1="230" y1="32" x2="105" y2="160" stroke="#cbd5e1" stroke-width="5"/>' +
+    '<circle cx="98" cy="168" r="20" fill="#94a3b8"/>' +
+    '<line x1="230" y1="32" x2="335" y2="178" stroke="#64748b" stroke-width="4" stroke-dasharray="8 6"/>' +
+    '<circle cx="341" cy="186" r="20" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 5"/>' +
+    '<line x1="40" y1="228" x2="40" y2="172" stroke="#fbbf24" stroke-width="2" marker-start="url(#arP)" marker-end="url(#arP)"/>' +
+    '<line x1="30" y1="168" x2="76" y2="168" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4"/>' +
+    '<line x1="400" y1="228" x2="400" y2="190" stroke="#fbbf24" stroke-width="2" marker-start="url(#arP)" marker-end="url(#arP)"/>' +
+    '<line x1="362" y1="186" x2="410" y2="186" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4"/>' +
+    '<line x1="30" y1="232" x2="420" y2="232" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 4"/>';
+const PENDEL_POS = [[16, 200], [98, 120], [230, 285], [432, 210]];
+const PENDEL_TERMS = ['Fallhöhe (Start)', 'Pendelhammer', 'Probe mit Kerbe', 'Steighöhe (nach dem Schlag)'];
+function pendelTask() {
+    const nums = shuffle(NUMS.slice(0, 4));
+    let svg = '<svg viewBox="0 0 460 305" role="img" aria-label="Pendelschlagwerk mit vier Nummern">' + PENDEL_BASE;
+    PENDEL_POS.forEach((p, k) => { svg += badge(p[0], p[1], nums[k]); });
+    svg += '</svg>';
+    const items = PENDEL_TERMS.map((term, k) => ({ left: 'Nummer ' + nums[k], answer: term }))
+        .sort((a, b) => a.left.localeCompare(b.left));
+    return {
+        type: 'match', shuffle: false, svg,
+        q: 'Die Skizze zeigt den Kerbschlagbiegeversuch. Welcher Begriff gehört zu welcher Nummer?',
+        options: PENDEL_TERMS, items,
+        hint: 'Links hängt der Hammer oben (Start). Rechts gestrichelt: so hoch schwingt er nach dem Schlag. Unten liegt die Probe.',
+        explanation: 'Der Hammer startet links in der Fallhöhe. Er schlägt unten die Probe mit der Kerbe durch. Rechts schwingt er bis zur Steighöhe hoch. Je kleiner die Steighöhe, desto mehr Energie hat die Probe verbraucht.'
+    };
+}
+
+// =====================================================================
+// Kerbschlag-Symbole (für Modul 2 und 3)
+// =====================================================================
+const KS_W = { J: 27, K: 40, L: 60 };
+const KS_T = { R: 20, '0': 0, '2': -20, '4': -40, '5': -50, '6': -60 };
+
+// =====================================================================
+// Stahlnamen nach chemischer Zusammensetzung (Modul 4)
+// =====================================================================
+const TEILER = { Cr: 4, Co: 4, Mn: 4, Ni: 4, Si: 4, W: 4, Al: 10, Cu: 10, Mo: 10, Nb: 10, Ti: 10, V: 10 };
+const EL_NAME = { Cr: 'Chrom', Ni: 'Nickel', Mn: 'Mangan', Si: 'Silizium', Mo: 'Molybdän', V: 'Vanadium', Cu: 'Kupfer', Ti: 'Titan', Co: 'Cobalt', W: 'Wolfram' };
+// Nur Namen, bei denen jedes Element eine Kennzahl hat
+const NIEDRIG = [
+    { n: '16Mo3', c: 16, el: [['Mo', 3]] },
+    { n: '13CrMo4-5', c: 13, el: [['Cr', 4], ['Mo', 5]] },
+    { n: '10CrMo9-10', c: 10, el: [['Cr', 9], ['Mo', 10]] },
+    { n: '41Cr4', c: 41, el: [['Cr', 4]] },
+    { n: '28Mn6', c: 28, el: [['Mn', 6]] },
+    { n: '14MoV6-3', c: 14, el: [['Mo', 6], ['V', 3]] },
+    { n: '46Si7', c: 46, el: [['Si', 7]] }
+];
+const HOCH = [
+    { n: 'X5CrNi18-10', c: 5, el: [['Cr', 18], ['Ni', 10]] },
+    { n: 'X2CrNi19-11', c: 2, el: [['Cr', 19], ['Ni', 11]] },
+    { n: 'X5CrNiMo17-12-2', c: 5, el: [['Cr', 17], ['Ni', 12], ['Mo', 2]] },
+    { n: 'X2CrNiMo17-12-2', c: 2, el: [['Cr', 17], ['Ni', 12], ['Mo', 2]] },
+    { n: 'X20Cr13', c: 20, el: [['Cr', 13]] },
+    { n: 'X6CrNiTi18-10', c: 6, el: [['Cr', 18], ['Ni', 10]], extra: 'Ti' }
+];
+
+// Werkstoffnummer -> Kurzname (einzelne Paare, stehen in der Tabelle „Übliche Stähle“)
+const WNR = [
+    ['1.4301', 'X5CrNi18-10'], ['1.4401', 'X5CrNiMo17-12-2'], ['1.4571', 'X6CrNiMoTi17-12-2'],
+    ['1.4541', 'X6CrNiTi18-10'], ['1.5415', '16Mo3'], ['1.0345', 'P235GH'], ['1.0425', 'P265GH'],
+    ['1.7218', '25CrMo4'], ['1.0917', 'DX51D']
+];
+function wnrSorte(w) {
+    const g = parseInt(w.slice(2, 4), 10);
+    if (g <= 19) return 'unlegierter Stahl';
+    if (g >= 40 && g <= 45) return 'nichtrostender Stahl (Edelstahl)';
+    return 'anderer legierter Stahl';
+}
+
+// =====================================================================
+// Gusseisen (Modul 5)
+// =====================================================================
+const GRAFIT = { L: 'Lamellengrafit', S: 'Kugelgrafit', M: 'Temperkohle (Temperguss)' };
+const GUSS = [
+    { n: 'EN-GJL-150', g: 'L', rm: 150 }, { n: 'EN-GJL-200', g: 'L', rm: 200 }, { n: 'EN-GJL-250', g: 'L', rm: 250 },
+    { n: 'EN-GJL-300', g: 'L', rm: 300 },
+    { n: 'EN-GJS-400-15', g: 'S', rm: 400, a: 15 }, { n: 'EN-GJS-400-18-LT', g: 'S', rm: 400, a: 18 },
+    { n: 'EN-GJS-500-7', g: 'S', rm: 500, a: 7 }, { n: 'EN-GJS-600-3', g: 'S', rm: 600, a: 3 },
+    { n: 'EN-GJMW-350-4', g: 'M', rm: 350, a: 4 }, { n: 'EN-GJMW-400-5', g: 'M', rm: 400, a: 5 },
+    { n: 'EN-GJMB-350-10', g: 'M', rm: 350, a: 10 }, { n: 'EN-GJMB-450-6', g: 'M', rm: 450, a: 6 }
+];
+
+// =====================================================================
+const TASKS = {
+// ---------------------------------------------------------------- Modul 1: Zugversuch
+1: [
+    zugDiagramTask,
+    function () {
+        const pool = [
+            { left: 'Du ziehst an einer Feder und lässt los. Sie ist wieder so lang wie vorher.', answer: 'elastisch (unter Re)' },
+            { left: 'Du biegst ein Lineal leicht. Es springt in seine Form zurück.', answer: 'elastisch (unter Re)' },
+            { left: 'Eine Konsole biegt sich unter Last ein kleines bisschen. Ohne Last ist sie wieder gerade.', answer: 'elastisch (unter Re)' },
+            { left: 'Du biegst eine Büroklammer auf. Sie bleibt aufgebogen.', answer: 'bleibend verformt (über Re)' },
+            { left: 'Du biegst ein Kupferrohr mit der Biegezange.', answer: 'bleibend verformt (über Re)' },
+            { left: 'Ein Blech wird an der Abkantbank gebogen.', answer: 'bleibend verformt (über Re)' },
+            { left: 'Ein Spanngurt wird zu stark belastet und reißt.', answer: 'gerissen (über Rm)' },
+            { left: 'Eine Gewindestange wird viel zu fest angezogen und reißt ab.', answer: 'gerissen (über Rm)' }
+        ];
+        const opts = ['elastisch (unter Re)', 'bleibend verformt (über Re)', 'gerissen (über Rm)'];
+        const items = opts.map(o => rnd(pool.filter(p => p.answer === o)));
+        const rest = pool.filter(p => items.indexOf(p) < 0);
+        return {
+            type: 'match', keepOptionOrder: true,
+            q: 'Elastisch, bleibend verformt oder gerissen? Was passiert mit dem Werkstoff?',
+            options: opts, items: shuffle(items.concat(pickN(rest, 2))),
+            hint: 'Geht das Teil von selbst in seine alte Form zurück? Dann elastisch. Bleibt es verbogen? Dann über Re. Ist es kaputt? Dann über Rm.',
+            explanation: 'Elastisch = federt zurück (unter Re). Bleibend verformt = bleibt verbogen (über Re). Gerissen = die Zugfestigkeit Rm wurde überschritten.'
+        };
+    },
+    function () {
+        const st = rnd([['S235JR', 235], ['S275J0', 275], ['S355J2', 355], ['P235GH', 235], ['P265GH', 265], ['E295', 295]]);
+        const S = rnd([10, 12, 20, 25, 28, 50, 64, 78, 100, 113, 150]);
+        const Fn = st[1] * S;
+        return {
+            type: 'num',
+            q: 'Ein Stab aus <strong>' + st[0] + '</strong> hat einen Querschnitt von <strong>S = ' + S + ' mm²</strong>. ' +
+               'Mit welcher Kraft F darf man höchstens ziehen, damit sich der Stab <strong>nicht bleibend</strong> verformt?',
+            note: 'Lies die Streckgrenze Re aus dem Kurznamen ab. Dann gilt: F = Re · S.',
+            fields: [
+                { label: 'Streckgrenze Re', unit: 'N/mm²', ans: st[1] * 1000 },
+                { label: 'Kraft F', unit: 'N', ans: Fn * 1000,
+                  errors: [{ v: st[1] * 1000, msg: 'Das ist die Kraft für nur 1 mm². Multipliziere mit dem Querschnitt S.' }] }
+            ],
+            hint: 'Die Zahl im Kurznamen ist die Streckgrenze in N/mm². So viel Newton hält 1 mm². Der Stab hat ' + S + ' mm².',
+            explanation: 'Re = ' + st[1] + ' N/mm² (Zahl im Namen). F = ' + st[1] + ' N/mm² · ' + S + ' mm² = <strong>' + Fn.toLocaleString('de-DE') + ' N</strong>.'
+        };
+    },
+    {
+        type: 'num', book: true,
+        q: 'Suche die beiden Stähle in der Tabelle ' + T_STAHL + '. Trage die Streckgrenze R<sub>eH</sub> und die Bruchdehnung A ein.',
+        note: 'Im Tabellenbuch heißt die Streckgrenze R<sub>eH</sub>.' + BOOK_HINT,
+        fields: [
+            { label: 'S235JR: Streckgrenze R<sub>eH</sub>', unit: 'N/mm²', ans: 235000 },
+            { label: 'S235JR: Bruchdehnung A', unit: '%', ans: 26000, tol: 2000 },
+            { label: 'P265GH: Streckgrenze R<sub>eH</sub>', unit: 'N/mm²', ans: 265000 },
+            { label: 'P265GH: Bruchdehnung A', unit: '%', ans: 23000, tol: 2000 }
+        ],
+        hint: 'Suche die Zeile mit dem Kurznamen. R<sub>eH</sub> und A stehen in eigenen Spalten. Tipp: Die Streckgrenze steht auch im Namen.',
+        explanation: 'S235JR: R<sub>eH</sub> = 235 N/mm², A ≈ 26 %. P265GH: R<sub>eH</sub> = 265 N/mm², A ≈ 23 %. Die Zahl im Namen ist die Streckgrenze.' +
+                     '<br><span style="color:#94a3b8;">Steht bei A in deinem Buch ein etwas anderer Wert, ist das auch richtig.</span>'
+    },
+    {
+        type: 'mc', book: true,
+        q: 'Schau in der Tabelle ' + T_STAHL + ' nach: Welcher Stahl lässt sich am stärksten dehnen, bevor er reißt?',
+        options: ['S235JR', 'P265GH', 'X5CrNi18-10'], correct: 2,
+        hint: 'Vergleiche die Bruchdehnung A. Der größte Wert gewinnt.',
+        explanation: 'X5CrNi18-10 (Edelstahl) hat mit etwa 45 % die größte Bruchdehnung. Darum lassen sich Edelstahlrohre gut verformen.'
+    },
+    function () {
+        const pool = [
+            { left: 'Ich bin die Maschine, die den Probestab auseinanderzieht.', answer: 'Zugprüfmaschine' },
+            { left: 'Bis zu mir federt der Stahl zurück wie ein Gummiband.', answer: 'Streckgrenze Re' },
+            { left: 'Ich bin die größte Belastung, die der Stahl aushält.', answer: 'Zugfestigkeit Rm' },
+            { left: 'Ich sage, um wie viel Prozent der Stab beim Reißen länger geworden ist.', answer: 'Bruchdehnung A' },
+            { left: 'Ich bin die Einheit von Re und Rm.', answer: 'N/mm²' }
+        ];
+        return {
+            type: 'match', q: 'Wer bin ich?', options: pool.map(p => p.answer), items: pickN(pool, 4),
+            hint: 'Lies im Lerntext nach: Re, Rm, A und die Einheit N/mm².',
+            explanation: 'Zugprüfmaschine zieht. Re = Ende des elastischen Bereichs. Rm = größte Belastung. A = Verlängerung beim Reißen in %. Einheit: N/mm².'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Warum wählt man ein Bauteil nach der Streckgrenze Re aus und <strong>nicht</strong> nach der Zugfestigkeit Rm?',
+        options: ['Weil Rm im Tabellenbuch fehlt.',
+                  'Weil sich das Bauteil schon ab Re bleibend verformt. Eine Konsole darf sich nicht verbiegen.',
+                  'Weil Re immer größer ist als Rm.',
+                  'Weil Re in Joule angegeben wird.'],
+        correct: 1,
+        hint: 'Was passiert mit dem Bauteil zwischen Re und Rm? Ist es dann noch brauchbar?',
+        explanation: 'Über Re ist das Bauteil bleibend verbogen. Es reißt zwar noch nicht, ist aber trotzdem kaputt. Darum ist Re der wichtigste Wert.'
+    }
+],
+// ---------------------------------------------------------------- Modul 2: Kerbschlagarbeit
+2: [
+    pendelTask,
+    function () {
+        const pool = [
+            { left: 'Der Hammer schwingt nach dem Schlag nur wenig hoch.', answer: 'zäh' },
+            { left: 'Der Hammer schwingt fast wieder so hoch wie am Start.', answer: 'spröde' },
+            { left: 'Die Probe hat viel Energie verbraucht (viele Joule).', answer: 'zäh' },
+            { left: 'Die Probe hat wenig Energie verbraucht (wenige Joule).', answer: 'spröde' },
+            { left: 'Der Stahl verbiegt sich, bevor er bricht.', answer: 'zäh' },
+            { left: 'Der Stahl bricht plötzlich wie Glas.', answer: 'spröde' }
+        ];
+        const items = [rnd(pool.filter(p => p.answer === 'zäh')), rnd(pool.filter(p => p.answer === 'spröde'))];
+        return {
+            type: 'match', q: 'Zäh oder spröde?', options: ['zäh', 'spröde'],
+            items: shuffle(items.concat(pickN(pool.filter(p => items.indexOf(p) < 0), 2))),
+            hint: 'Ein zäher Stahl bremst den Hammer stark. Er verbraucht viel Energie.',
+            explanation: 'Viel Joule = zäh, der Hammer schwingt danach nur wenig hoch. Wenig Joule = spröde, der Hammer schwingt fast so hoch wie am Start.'
+        };
+    },
+    function () {
+        const L = rnd(['J', 'J', 'J', 'K', 'L']);
+        const D = rnd(Object.keys(KS_T));
+        const sym = L + D, W = KS_W[L], T = KS_T[D];
+        const einsatz = rnd([0, -20, -20, -30]);
+        const ok = T <= einsatz;
+        return {
+            type: 'num', book: true, newLabel: 'Neue Aufgabe',
+            q: 'Entschlüssele das Kerbschlag-Symbol <strong>' + sym + '</strong>. Darf der Stahl bei <strong>' + grad(einsatz) + '</strong> eingebaut werden?',
+            note: 'Tabelle ' + T_SYMB + ', kleine Tabelle „Gruppe 1“ mit der Spalte Kerbschlagarbeit.' + BOOK_HINT + ' Minus-Grade mit Minus eintippen, z. B. -20.',
+            fields: [
+                { label: 'Kerbschlagarbeit W<sub>kerb</sub>', unit: 'J', ans: W * 1000 },
+                { label: 'Prüftemperatur', unit: '°C', ans: T * 1000,
+                  errors: [{ v: -T * 1000, msg: 'Achte auf das Vorzeichen.' }] },
+                { label: 'Geeignet für ' + grad(einsatz) + '?', kind: 'select', options: ['ja', 'nein'], ans: ok ? 'ja' : 'nein' }
+            ],
+            hint: 'Der Buchstabe zeigt die Joule, die Ziffer (oder R) die Prüftemperatur. Geeignet ist der Stahl nur, wenn er bei dieser Temperatur oder noch kälter geprüft wurde.',
+            explanation: sym + ': mindestens <strong>' + W + ' J</strong> bei <strong>' + grad(T) + '</strong>. ' +
+                         (ok ? 'Er wurde bei ' + grad(T) + ' geprüft. Das ist kalt genug für ' + grad(einsatz) + ': <strong>ja</strong>.'
+                             : 'Er wurde nur bei ' + grad(T) + ' geprüft. Bei ' + grad(einsatz) + ' ist nicht sicher, dass er zäh bleibt: <strong>nein</strong>.')
+        };
+    },
+    {
+        type: 'order', book: true,
+        q: 'Die Kälte-Rangliste: Alle vier Stähle werden bei −20 °C eingebaut. Sortiere sie. <strong>Oben</strong> steht der Stahl, der am sichersten gegen Sprödbruch ist.',
+        note: 'Tabelle ' + T_SYMB + '. Bringe die Stähle mit ▲ und ▼ in die richtige Reihenfolge.',
+        steps: ['S355K2', 'S235J2', 'S235J0', 'S235JR'],
+        hint: 'Erst die Prüftemperatur vergleichen: Wurde bei −20 °C geprüft? Bei gleicher Temperatur gewinnt der Stahl mit mehr Joule (K = 40 J, J = 27 J).',
+        explanation: 'S355K2: 40 J bei −20 °C. S235J2: 27 J bei −20 °C. S235J0: 27 J nur bei 0 °C. S235JR: 27 J nur bei +20 °C.'
+    },
+    {
+        type: 'mc',
+        q: 'Warum darf in einer kalten Tiefgarage (−20 °C) kein Stahl mit dem Symbol <strong>JR</strong> eingebaut werden?',
+        options: ['Weil JR nur bei +20 °C geprüft ist. Bei −20 °C kann der Stahl spröde werden und plötzlich brechen.',
+                  'Weil JR rostet.',
+                  'Weil JR eine zu kleine Streckgrenze hat.',
+                  'Weil JR nur für Druckbehälter erlaubt ist.'],
+        correct: 0,
+        hint: 'Was bedeutet das R? Und was passiert mit Stahl, wenn es kalt wird?',
+        explanation: 'JR = 27 J bei +20 °C (Raumtemperatur). Je kälter, desto spröder wird Stahl. Für −20 °C braucht man mindestens J2.'
+    },
+    richtigFalsch([
+        { left: 'Je kälter es ist, desto spröder wird Stahl.', answer: 'richtig' },
+        { left: 'Die Kerbschlagarbeit gibt man in Joule an.', answer: 'richtig' },
+        { left: 'Viel Joule bedeutet: Der Stahl ist spröde.', answer: 'falsch' },
+        { left: 'Je kälter es ist, desto zäher wird Stahl.', answer: 'falsch' },
+        { left: 'Beim Kerbschlagversuch wird die Probe langsam auseinandergezogen.', answer: 'falsch' },
+        { left: 'S235J2 erreicht 27 J bei −20 °C.', answer: 'richtig' },
+        { left: 'Bei K2 sind es 40 J statt 27 J.', answer: 'richtig' }
+    ], 5, 'Kälte macht Stahl spröde. Viel Joule = zäh. Beim Kerbschlagversuch trifft ein Pendelhammer die Probe mit einem Schlag.')
+],
+// ---------------------------------------------------------------- Modul 3: Stähle nach Verwendung
+3: [
+    function () {
+        const pool = {
+            'Kurzname nach Verwendung': ['S355J2', 'P235GH', 'DX51D+Z', 'E295', 'L245', 'S275J0'],
+            'unlegierter Stahl, chemisch (C)': ['C22', 'C35', 'C45E', 'C60'],
+            'niedriglegierter Stahl, chemisch': ['16Mo3', '13CrMo4-5', '42CrMo4', '28Mn6'],
+            'hochlegierter Stahl, chemisch (X)': ['X5CrNi18-10', 'X6CrNiMoTi17-12-2', 'X20Cr13'],
+            'Werkstoffnummer': ['1.4301', '1.0345', '1.5415', '1.4571']
+        };
+        const opts = Object.keys(pool);
+        return {
+            type: 'match', keepOptionOrder: true,
+            q: 'Benutze die Entscheidungshilfe: Welche Art von Bezeichnung liegt vor?',
+            options: opts, items: shuffle(opts.map(o => ({ left: '<strong>' + rnd(pool[o]) + '</strong>', answer: o }))),
+            hint: 'Schau auf den Anfang: S, P, E, L, D… = Verwendung. C + Zahl = unlegiert. Zahl + Symbole = niedriglegiert. X = hochlegiert. 1. und nur Zahlen = Werkstoffnummer.',
+            explanation: 'Der Anfang verrät die Art: Buchstabe für die Verwendung, C, eine Zahl, X – oder „1.“ für eine Werkstoffnummer.'
+        };
+    },
+    function () {
+        const Re = rnd([235, 275, 355]);
+        const sym = rnd(['JR', 'J0', 'J2', 'K2']);
+        const plus = rnd(['', '', '+N']);
+        const name = 'S' + Re + sym + plus;
+        const W = KS_W[sym[0]], T = KS_T[sym[1]];
+        const fields = [
+            { label: 'Hauptsymbol S: Verwendung', kind: 'select',
+              options: ['Stahl für den Stahlbau', 'Stahl für Druckbehälter', 'Maschinenbaustahl', 'Sonderstahl'], ans: 'Stahl für den Stahlbau',
+              errors: [{ v: 'Sonderstahl', msg: 'S steht nicht für „Sonder“. Schau in der Tabelle nach.' }] },
+            { label: 'Mindest-Streckgrenze Re', unit: 'N/mm²', ans: Re * 1000 },
+            { label: sym + ': Kerbschlagarbeit', unit: 'J', ans: W * 1000 },
+            { label: sym + ': Prüftemperatur', unit: '°C', ans: T * 1000, errors: [{ v: -T * 1000, msg: 'Achte auf das Vorzeichen.' }] }
+        ];
+        if (plus) fields.push({ label: '+N bedeutet', kind: 'select',
+            options: ['normalgeglüht', 'mit Nickel', 'nichtrostend', 'neu'], ans: 'normalgeglüht' });
+        return {
+            type: 'num', book: true, newLabel: 'Neue Aufgabe',
+            q: 'Entschlüssele den Kurznamen <strong>' + name + '</strong>.',
+            note: 'Tabelle ' + T_SYMB + '. Lies von links nach rechts und schlage jeden Teil einzeln nach. Minus-Grade mit Minus eintippen.',
+            fields,
+            hint: 'S = Hauptsymbol, die Zahl = Streckgrenze, dann das Kerbschlag-Symbol' + (plus ? ', hinter dem + die Behandlung' : '') + '.',
+            explanation: '<strong>' + name + '</strong>: Stahl für den Stahlbau, Re = ' + Re + ' N/mm², ' + W + ' J bei ' + grad(T) + (plus ? ', normalgeglüht (+N)' : '') + '.'
+        };
+    },
+    function () {
+        const Re = rnd([235, 265]);
+        return {
+            type: 'match', book: true, shuffle: false, newLabel: 'Neue Aufgabe',
+            q: 'Was bedeuten die Teile von <strong>P' + Re + 'GH</strong>?',
+            note: 'Tabelle ' + T_SYMB + '. Achtung: Das H steht hier in der Gruppe 2.',
+            options: ['Stahl für Druckbehälter', 'Mindest-Streckgrenze ' + Re + ' N/mm²', 'andere Güte', 'für hohe Temperaturen',
+                      'Stahl für den Stahlbau', 'Zugfestigkeit ' + Re + ' N/mm²', 'für Hohlprofile'],
+            items: [
+                { left: 'P', answer: 'Stahl für Druckbehälter' },
+                { left: String(Re), answer: 'Mindest-Streckgrenze ' + Re + ' N/mm²',
+                  errors: [{ v: 'Zugfestigkeit ' + Re + ' N/mm²', msg: 'Beim Stahl steht im Namen die Streckgrenze, nicht die Zugfestigkeit.' }] },
+                { left: 'G', answer: 'andere Güte' },
+                { left: 'H', answer: 'für hohe Temperaturen',
+                  errors: [{ v: 'für Hohlprofile', msg: '„Für Hohlprofile“ steht in Gruppe 1. Das H hinter dem G gehört zu Gruppe 2. Zusammen mit P heißt es: für hohe Temperaturen.' }] }
+            ],
+            hint: 'P = Hauptsymbol. Die Zahl ist die Streckgrenze. G steht in Gruppe 1, H in Gruppe 2 (bei P).',
+            explanation: 'P' + Re + 'GH: Stahl für Druckbehälter, Re = ' + Re + ' N/mm², andere Güte (G), für hohe Temperaturen (H). Darum passt er gut für Heizungsrohre.'
+        };
+    },
+    {
+        type: 'match', book: true, shuffle: false,
+        q: 'Was bedeuten die Teile von <strong>DX51D+Z</strong>?',
+        note: 'Tabelle ' + T_SYMB + ' und die kleine Tabelle mit den Zusatzsymbolen für Stahlerzeugnisse.',
+        options: ['Flacherzeugnis, warm oder kalt gewalzt', 'Kennzahl (keine Streckgrenze)', 'für Schmelztauchüberzüge', 'feuerverzinkt',
+                  'Streckgrenze 51 N/mm²', 'elektrolytisch verzinkt', 'Flacherzeugnis, nur kaltgewalzt'],
+        items: [
+            { left: 'DX', answer: 'Flacherzeugnis, warm oder kalt gewalzt',
+              errors: [{ v: 'Flacherzeugnis, nur kaltgewalzt', msg: 'Nur kaltgewalzt wäre DC.' }] },
+            { left: '51', answer: 'Kennzahl (keine Streckgrenze)',
+              errors: [{ v: 'Streckgrenze 51 N/mm²', msg: 'Bei DC, DD und DX ist die Zahl nur eine zweistellige Kennzahl.' }] },
+            { left: 'D', answer: 'für Schmelztauchüberzüge' },
+            { left: '+Z', answer: 'feuerverzinkt',
+              errors: [{ v: 'elektrolytisch verzinkt', msg: 'Elektrolytisch verzinkt wäre +ZE.' }] }
+        ],
+        hint: 'Bei DC, DD und DX steht keine Streckgrenze im Namen. Hinter dem + steht der Überzug.',
+        explanation: 'DX51D+Z: Flacherzeugnis (Blech) zum Kaltumformen, Kennzahl 51, für Schmelztauchüberzüge (D), feuerverzinkt (+Z). Gut für Lüftungskanäle.'
+    },
+    richtigFalsch([
+        { left: 'Zusatzsymbole für das Stahlerzeugnis stehen hinter einem Pluszeichen.', answer: 'richtig' },
+        { left: 'Bei S355J2 ist 355 die Zugfestigkeit.', answer: 'falsch' },
+        { left: 'P steht für Stähle für Druckbehälter.', answer: 'richtig' },
+        { left: 'Bei DX51D ist 51 die Streckgrenze.', answer: 'falsch' },
+        { left: 'S steht für Sonderstahl.', answer: 'falsch' },
+        { left: 'Kurzname und Werkstoffnummer meinen denselben Stahl.', answer: 'richtig' },
+        { left: 'E steht für Maschinenbaustähle.', answer: 'richtig' }
+    ], 5, 'S = Stahlbau, P = Druckbehälter, E = Maschinenbau. Die Zahl dahinter ist die Streckgrenze (bei DC, DD, DX nur eine Kennzahl). Hinter dem + stehen Behandlung oder Überzug.')
+],
+// ---------------------------------------------------------------- Modul 4: chemisch + Werkstoffnummer
+4: [
+    function () {
+        const els = pickN(['Cr', 'Ni', 'Mn', 'Si', 'Mo', 'V', 'Cu', 'Ti'], 2);
+        return {
+            type: 'num', book: true, newLabel: 'Neue Aufgabe',
+            q: 'Durch welche Zahl teilt man? Suche die Teiler in der Tabelle ' + T_CHEM + ' (kleine Tabelle „Teiler“ darunter).',
+            note: BOOK_HINT.trim(),
+            fields: [{ label: 'Kohlenstoff (C)', unit: '', ans: 100000 }].concat(els.map(e => (
+                { label: EL_NAME[e] + ' (' + e + ')', unit: '', ans: TEILER[e] * 1000 }))),
+            hint: 'Kohlenstoff teilt man immer durch 100. Für die Legierungselemente steht der Teiler in der kleinen Tabelle.',
+            explanation: 'Kohlenstoff: 100. ' + els.map(e => EL_NAME[e] + ': ' + TEILER[e]).join('. ') + '.'
+        };
+    },
+    function () {
+        const s = rnd(NIEDRIG);
+        const fields = [{ label: 'Kohlenstoff C', unit: '%', ans: s.c * 10,
+                          errors: [{ v: s.c * 1000, msg: 'Die Kohlenstoff-Zahl teilt man durch 100.' }] }];
+        s.el.forEach(e => fields.push({ label: EL_NAME[e[0]] + ' (' + e[0] + ')', unit: '%', ans: Math.round(e[1] / TEILER[e[0]] * 1000),
+            errors: [{ v: e[1] * 1000, msg: 'Bei niedriglegiertem Stahl musst du durch den Teiler teilen.' }] }));
+        return {
+            type: 'num', book: true, newLabel: 'Neue Aufgabe',
+            q: 'Wie viel Prozent stecken in <strong>' + s.n + '</strong>? (niedriglegierter Stahl, kein X am Anfang)',
+            note: 'Teiler aus der Tabelle ' + T_CHEM + '.' + BOOK_HINT,
+            fields,
+            hint: 'Erste Zahl : 100 = Kohlenstoff. Die Zahlen hinter den Symbolen gehören der Reihe nach zu den Elementen. Jede teilst du durch ihren Teiler.',
+            explanation: s.n + ': C = ' + s.c + ' : 100 = <strong>' + pct(s.c / 100) + ' %</strong>' +
+                s.el.map(e => '; ' + e[0] + ' = ' + e[1] + ' : ' + TEILER[e[0]] + ' = <strong>' + pct(e[1] / TEILER[e[0]]) + ' %</strong>').join('') + '.'
+        };
+    },
+    function () {
+        const s = rnd(HOCH);
+        const fields = [{ label: 'Kohlenstoff C', unit: '%', ans: s.c * 10,
+                          errors: [{ v: s.c * 1000, msg: 'Auch hier gilt: Kohlenstoff durch 100 teilen.' }] }];
+        s.el.forEach(e => fields.push({ label: EL_NAME[e[0]] + ' (' + e[0] + ')', unit: '%', ans: e[1] * 1000,
+            errors: [{ v: Math.round(e[1] / TEILER[e[0]] * 1000), msg: 'Bei X-Stählen gibt es keinen Teiler. Die Zahl ist direkt die Prozentzahl.' }] }));
+        return {
+            type: 'num', newLabel: 'Neue Aufgabe',
+            q: 'Wie viel Prozent stecken in <strong>' + s.n + '</strong>? (hochlegierter Stahl, X am Anfang)',
+            note: 'Regel 3: Hinter dem X sind die Zahlen der Elemente direkt die Prozente.',
+            fields,
+            hint: 'Kohlenstoff : 100. Die Zahlen hinter den Symbolen gehören der Reihe nach zu den Elementen – ohne Teiler.',
+            explanation: s.n + ': C = ' + s.c + ' : 100 = <strong>' + pct(s.c / 100) + ' %</strong>' +
+                s.el.map(e => ', ' + EL_NAME[e[0]] + ' <strong>' + e[1] + ' %</strong>').join('') +
+                (s.extra ? ', dazu etwas ' + EL_NAME[s.extra] + ' (ohne Zahl)' : '') + '.'
+        };
+    },
+    function () {
+        const pool = ['1.0038', '1.0345', '1.0425', '1.0035', '1.4301', '1.4401', '1.4571', '1.4021', '1.5415', '1.7218', '1.8808'];
+        const opts = ['unlegierter Stahl', 'nichtrostender Stahl (Edelstahl)', 'anderer legierter Stahl'];
+        const items = opts.map(o => rnd(pool.filter(w => wnrSorte(w) === o)));
+        const rest = pool.filter(w => items.indexOf(w) < 0);
+        return {
+            type: 'match', keepOptionOrder: true,
+            q: 'Welche Stahlsorte ist das? Schau auf die Stahlgruppe (2. und 3. Ziffer).',
+            options: opts,
+            items: shuffle(items.concat(pickN(rest, 2))).map(w => ({ left: '<strong>' + w + '</strong>', answer: wnrSorte(w) })),
+            hint: '1.00 bis 1.19 = unlegiert. 1.40 bis 1.45 = nichtrostend. Alles andere = anderer legierter Stahl.',
+            explanation: 'Die Ziffern nach „1.“ sind die Stahlgruppe: 00–19 unlegiert, 40–45 nichtrostend, sonst anderer legierter Stahl.'
+        };
+    },
+    function () {
+        const pick = pickN(WNR, 4);
+        return {
+            type: 'match', book: true,
+            q: 'Welcher Kurzname gehört zur Werkstoffnummer?',
+            note: 'Tabelle ' + T_STAHL + ', erste Spalte.' + BOOK_HINT,
+            options: WNR.map(w => w[1]), items: pick.map(w => ({ left: '<strong>' + w[0] + '</strong>', answer: w[1] })),
+            hint: 'Suche die Nummer in der ersten Spalte. Der Kurzname steht in derselben Zeile.',
+            explanation: pick.map(w => w[0] + ' = ' + w[1]).join(', ') + '.'
+        };
+    },
+    richtigFalsch([
+        { left: 'S355J2 hat eine Zugfestigkeit von 355 N/mm².', answer: 'falsch' },
+        { left: 'X5CrNi18-10 enthält 5 % Kohlenstoff.', answer: 'falsch' },
+        { left: '16Mo3 enthält 0,3 % Molybdän.', answer: 'richtig' },
+        { left: 'Bei 1.4301 bedeutet die erste 1: Stahl.', answer: 'richtig' },
+        { left: '13CrMo4-5 enthält 4 % Chrom.', answer: 'falsch' },
+        { left: 'C35 enthält 0,35 % Kohlenstoff.', answer: 'richtig' },
+        { left: '1.4571 ist ein unlegierter Stahl.', answer: 'falsch' },
+        { left: 'X5CrNiMo17-12-2 enthält 17 % Chrom.', answer: 'richtig' }
+    ], 5, 'S355J2: 355 ist die Streckgrenze. X5CrNi18-10: 0,05 % C. 13CrMo4-5: 4 : 4 = 1 % Cr. 1.4571: Gruppe 45 = nichtrostend.',
+       'Fehler finden: Azubi Tim hat Bezeichnungen entschlüsselt. Hat er recht?')
+],
+// ---------------------------------------------------------------- Modul 5: Gusseisen
+5: [
+    function () {
+        const pool = [
+            { left: 'Buchstabe L', answer: 'Lamellengrafit' }, { left: 'Buchstabe S', answer: 'Kugelgrafit' },
+            { left: 'Buchstabe M', answer: 'Temperkohle (Temperguss)' },
+            { left: 'Grafit als dünne Blättchen, spröde', answer: 'Lamellengrafit' },
+            { left: 'Grafit als kleine Kugeln, zäh fast wie Stahl', answer: 'Kugelgrafit' },
+            { left: 'Grafit als Flocken, zäh und gut bearbeitbar', answer: 'Temperkohle (Temperguss)' },
+            { left: 'Kesselglieder, Pumpengehäuse', answer: 'Lamellengrafit' },
+            { left: 'Absperrklappen, Armaturen', answer: 'Kugelgrafit' },
+            { left: 'Gewindefittings', answer: 'Temperkohle (Temperguss)' }
+        ];
+        const opts = Object.values(GRAFIT);
+        const items = opts.map(o => rnd(pool.filter(p => p.answer === o)));
+        return {
+            type: 'match', q: 'Welche Grafitform passt?', options: opts,
+            items: shuffle(items.concat(pickN(pool.filter(p => items.indexOf(p) < 0), 2))),
+            hint: 'L = Lamellen (Blättchen), S = Kugeln (englisch: spheroidal), M = Temperkohle (Flocken).',
+            explanation: 'L: Lamellengrafit, spröde, z. B. Kesselglieder. S: Kugelgrafit, zäh, z. B. Armaturen. M: Temperkohle, z. B. Gewindefittings.'
+        };
+    },
+    function () {
+        const g = rnd(GUSS);
+        const zaeh = g.g === 'L' ? 'spröde' : 'zäh';
+        const fields = [
+            { label: 'Grafitstruktur', kind: 'select', options: Object.values(GRAFIT), ans: GRAFIT[g.g] },
+            { label: 'Zugfestigkeit Rm', unit: 'N/mm²', ans: g.rm * 1000 }
+        ];
+        if (g.a) fields.push({ label: 'Bruchdehnung A', unit: '%', ans: g.a * 1000 });
+        fields.push({ label: 'zäh oder spröde?', kind: 'select', options: ['zäh', 'spröde'], ans: zaeh });
+        return {
+            type: 'num', newLabel: 'Neue Aufgabe',
+            q: 'Entschlüssele die Gusseisen-Bezeichnung <strong>' + g.n + '</strong>.',
+            note: 'Aufbau: EN – GJ + Grafit – Rm – A – weitere Angaben. Bei Bedarf: Tabelle ' + T_GUSS + '.',
+            fields,
+            hint: 'Der Buchstabe nach GJ zeigt die Grafitform. Die erste Zahl ist die Zugfestigkeit Rm' + (g.a ? ', die zweite die Bruchdehnung A in %' : '') + '.',
+            explanation: g.n + ': ' + GRAFIT[g.g] + ', Rm = ' + g.rm + ' N/mm²' + (g.a ? ', A = ' + g.a + ' %' : '') +
+                (g.n.indexOf('GJMW') >= 0 ? ', W = weißer Temperguss' : g.n.indexOf('GJMB') >= 0 ? ', B = schwarzer Temperguss' : '') +
+                (g.n.slice(-2) === 'LT' ? ', LT = für niedrige Temperatur' : '') + '. Das Gusseisen ist <strong>' + zaeh + '</strong>.'
+        };
+    },
+    {
+        type: 'num', book: true,
+        q: 'Schlage in der Tabelle ' + T_GUSS + ' (kleine Tabelle „Übliche Gusseisenwerkstoffe“) die Bruchdehnung nach.',
+        note: BOOK_HINT.trim(),
+        fields: [
+            { label: 'EN-GJL-200: Bruchdehnung A', kind: 'select', options: ['unter 1 %', 'etwa 7 %', 'etwa 18 %'], ans: 'unter 1 %' },
+            { label: 'EN-GJS-400-18-LT: Bruchdehnung A', unit: '%', ans: 18000 },
+            { label: 'Besser für eine Armatur mit Stößen und Frost:', kind: 'select', options: ['EN-GJL-200', 'EN-GJS-400-18-LT'], ans: 'EN-GJS-400-18-LT' }
+        ],
+        hint: 'Bei EN-GJS-400-18-LT steht A schon im Namen. Gusseisen mit Lamellengrafit dehnt sich fast gar nicht.',
+        explanation: 'EN-GJL-200: A nur etwa 0,3 … 0,8 % – spröde. EN-GJS-400-18-LT: A = 18 %, zäh und für niedrige Temperatur (LT) geprüft. Darum passt GJS für die Armatur.'
+    },
+    function () {
+        const all = [
+            { d: 'Gusseisen mit Lamellengrafit, Zugfestigkeit 150 N/mm²', a: 'EN-GJL-150', w: ['EN-GJS-150', 'S150', 'EN-GJL-15'] },
+            { d: 'Gusseisen mit Kugelgrafit, Zugfestigkeit 600 N/mm², Bruchdehnung 3 %', a: 'EN-GJS-600-3', w: ['EN-GJL-600-3', 'EN-GJS-3-600', 'EN-GJM-600-3'] },
+            { d: 'Stahl für den Stahlbau, Streckgrenze 355 N/mm², 27 J bei −20 °C', a: 'S355J2', w: ['S355JR', 'P355J2', 'S355K2'] },
+            { d: 'Hochlegierter Stahl mit 0,05 % C, 18 % Cr und 10 % Ni', a: 'X5CrNi18-10', w: ['5CrNi18-10', 'X50CrNi18-10', 'X5CrNi10-18'] },
+            { d: 'Stahl für Druckbehälter, Streckgrenze 265 N/mm², andere Güte, für hohe Temperaturen', a: 'P265GH', w: ['S265GH', 'P265JR', 'E265GH'] },
+            { d: 'Temperguss, weiß, Zugfestigkeit 400 N/mm², Bruchdehnung 5 %', a: 'EN-GJMW-400-5', w: ['EN-GJMB-400-5', 'EN-GJL-400-5', 'EN-GJMW-5-400'] }
+        ];
+        const t = rnd(all);
+        const opts = shuffle([t.a].concat(t.w));
+        return {
+            type: 'mc', newLabel: 'Neue Aufgabe',
+            q: 'Der Namens-Baukasten: Welcher Name passt zur Beschreibung?<br><em>' + t.d + '</em>',
+            options: opts, correct: opts.indexOf(t.a),
+            hint: 'Baue den Namen Teil für Teil von links nach rechts zusammen. Stahl: Hauptsymbol + Streckgrenze. Gusseisen: EN-GJ + Grafit + Rm + A.',
+            explanation: 'Richtig ist <strong>' + t.a + '</strong>.'
+        };
+    },
+    richtigFalsch([
+        { left: 'Die Zahl im Namen von EN-GJL-200 ist die Zugfestigkeit.', answer: 'richtig' },
+        { left: 'Die Zahl im Namen von S235JR ist die Zugfestigkeit.', answer: 'falsch' },
+        { left: 'Das J in EN-GJS steht für Eisen (englisch: Iron).', answer: 'richtig' },
+        { left: 'Gusseisen mit Lamellengrafit ist zäh und gut dehnbar.', answer: 'falsch' },
+        { left: 'Gusseisen hat mehr als 2 % Kohlenstoff.', answer: 'richtig' },
+        { left: 'LT bedeutet: für niedrige Temperatur.', answer: 'richtig' },
+        { left: 'Das G in EN-GJL bedeutet: Gusswerkstoff.', answer: 'richtig' },
+        { left: 'Gusseisen mit Kugelgrafit ist spröde wie Glas.', answer: 'falsch' }
+    ], 5, 'Beim Gusseisen steht die Zugfestigkeit Rm im Namen, beim Stahl die Streckgrenze Re. Lamellengrafit = spröde, Kugelgrafit = zäh.')
+],
+// ---------------------------------------------------------------- Modul 6: Lieferschein prüfen (Profi)
+6: [
+    {
+        type: 'order',
+        q: 'Planen: Bringe die Arbeitsschritte für die Prüfung einer Position in die richtige Reihenfolge.',
+        steps: ['Die Bezeichnung auf dem Lieferschein ablesen.',
+                'Mit der Entscheidungshilfe bestimmen: Stahl oder Gusseisen? Kurzname oder Werkstoffnummer?',
+                'Die passenden Tabellen im Tabellenbuch aufschlagen und die Bezeichnung Teil für Teil entschlüsseln.',
+                'Das Ergebnis mit dem Einsatzort vergleichen (Temperatur, Wasser, Kälte, Stöße).',
+                'Das Ergebnis eintragen und „passt“ oder „passt nicht“ ankreuzen.'],
+        hint: 'Erst lesen, dann die Art bestimmen, dann nachschlagen. Erst danach vergleichen und eintragen.',
+        explanation: 'Ablesen → Art bestimmen → nachschlagen → mit dem Einsatzort vergleichen → eintragen.'
+    },
+    {
+        type: 'match', shuffle: false, keepOptionOrder: true,
+        q: 'Entscheiden: Welche Tabelle brauchst du für jede Position?',
+        options: ['Übliche Stähle', 'Haupt- und Zusatzsymbole für Stähle', 'Kurznamen von Gusseisen'],
+        items: [
+            { left: 'Pos. 1: P235GH', answer: 'Haupt- und Zusatzsymbole für Stähle' },
+            { left: 'Pos. 2: 1.4401', answer: 'Übliche Stähle',
+              errors: [{ v: 'Haupt- und Zusatzsymbole für Stähle', msg: 'Pos. 2 ist eine Werkstoffnummer. Den Kurznamen dazu findest du in der Tabelle „Übliche Stähle“.' }] },
+            { left: 'Pos. 3: S235JR', answer: 'Haupt- und Zusatzsymbole für Stähle' },
+            { left: 'Pos. 4: DX51D+Z', answer: 'Haupt- und Zusatzsymbole für Stähle' },
+            { left: 'Pos. 5: EN-GJL-200', answer: 'Kurznamen von Gusseisen' },
+            { left: 'Pos. 6: EN-GJS-400-18-LT', answer: 'Kurznamen von Gusseisen' },
+            { left: 'Pos. 7: EN-GJMW-400-5', answer: 'Kurznamen von Gusseisen' }
+        ],
+        hint: 'EN-GJ… = Gusseisen. 1. und nur Zahlen = Werkstoffnummer. Buchstabe + Zahl = Stahl nach Verwendung.',
+        explanation: 'Stahl-Kurznamen nach Verwendung: Haupt- und Zusatzsymbole. Werkstoffnummer: Übliche Stähle (dort steht 1.4401 = X5CrNiMo17-12-2). EN-GJ…: Gusseisen-Tabelle.'
+    },
+    {
+        type: 'match', book: true,
+        q: 'Ausführen: Was bedeutet die Bezeichnung?',
+        options: ['Stahl für Druckbehälter, Re = 235 N/mm², für hohe Temperaturen',
+                  'nichtrostender Stahl X5CrNiMo17-12-2',
+                  'Stahl für den Stahlbau, Re = 235 N/mm², 27 J bei +20 °C',
+                  'Blech zum Kaltumformen, feuerverzinkt',
+                  'Gusseisen mit Lamellengrafit, Rm = 200 N/mm²',
+                  'Gusseisen mit Kugelgrafit, Rm = 400 N/mm², A = 18 %, für niedrige Temperatur',
+                  'weißer Temperguss, Rm = 400 N/mm², A = 5 %'],
+        items: [
+            { left: 'P235GH', answer: 'Stahl für Druckbehälter, Re = 235 N/mm², für hohe Temperaturen' },
+            { left: '1.4401', answer: 'nichtrostender Stahl X5CrNiMo17-12-2' },
+            { left: 'S235JR', answer: 'Stahl für den Stahlbau, Re = 235 N/mm², 27 J bei +20 °C' },
+            { left: 'DX51D+Z', answer: 'Blech zum Kaltumformen, feuerverzinkt' },
+            { left: 'EN-GJL-200', answer: 'Gusseisen mit Lamellengrafit, Rm = 200 N/mm²' },
+            { left: 'EN-GJS-400-18-LT', answer: 'Gusseisen mit Kugelgrafit, Rm = 400 N/mm², A = 18 %, für niedrige Temperatur' },
+            { left: 'EN-GJMW-400-5', answer: 'weißer Temperguss, Rm = 400 N/mm², A = 5 %' }
+        ],
+        hint: 'Nutze, was du in den Modulen 1 bis 5 gelernt hast. Geh Teil für Teil vor.',
+        explanation: 'Alle sieben Positionen sind entschlüsselt. Jetzt kannst du sie mit dem Einsatzort vergleichen.'
+    },
+    {
+        type: 'match', shuffle: false,
+        q: 'Ausführen: Passt das Material zum Einsatzort?',
+        options: ['passt', 'passt nicht'],
+        items: [
+            { left: 'Pos. 2: 1.4401 – Trinkwasserleitungen', answer: 'passt' },
+            { left: 'Pos. 3: S235JR – Wandkonsolen in der Tiefgarage (bis −20 °C)', answer: 'passt nicht' },
+            { left: 'Pos. 4: DX51D+Z – Blech für Lüftungskanäle im Keller', answer: 'passt' },
+            { left: 'Pos. 5: EN-GJL-200 – Ersatzglieder für den Gliederkessel', answer: 'passt' },
+            { left: 'Pos. 6: EN-GJS-400-18-LT – Absperrklappe draußen im Hof (Frost)', answer: 'passt' },
+            { left: 'Pos. 7: EN-GJMW-400-5 – Gewindefittings am Heizungsverteiler', answer: 'passt' }
+        ],
+        hint: 'Achte auf Kälte und Wasser. Welcher Stahl ist nur bei +20 °C geprüft?',
+        explanation: '1.4401 rostet nicht (Trinkwasser ok). DX51D+Z ist verzinkt (Lüftung ok). GJL für Kesselglieder ok. GJS-…-LT ist zäh und kältegeprüft (Frost ok). Temperguss für Fittings ok. <strong>S235JR</strong> ist nur bei +20 °C geprüft – für −20 °C passt er nicht.'
+    },
+    {
+        type: 'num',
+        q: 'Kontrollieren: Bei welcher Position wurde das falsche Material geliefert? Was muss nachbestellt werden?',
+        note: 'Wähle in jeder Zeile die richtige Antwort aus.',
+        fields: [
+            { label: 'Falsche Position', kind: 'select', options: ['Pos. 1', 'Pos. 2', 'Pos. 3', 'Pos. 4', 'Pos. 5', 'Pos. 6', 'Pos. 7'], ans: 'Pos. 3' },
+            { label: 'Zusatzsymbol mindestens', kind: 'select', options: ['JR', 'J0', 'J2'], ans: 'J2',
+              errors: [{ v: 'J0', msg: 'J0 ist nur bei 0 °C geprüft. In der Tiefgarage wird es −20 °C kalt.' }] },
+            { label: 'Kurzname für die Nachbestellung', kind: 'select', options: ['S235JR+N', 'S235J0', 'S235J2', 'P235GH'], ans: 'S235J2',
+              errors: [{ v: 'S235JR+N', msg: '+N heißt nur normalgeglüht. Die Kerbschlagarbeit bei Kälte ändert das nicht.' }] }
+        ],
+        hint: 'Die Tiefgarage wird bis −20 °C kalt. Welche Ziffer steht für −20 °C?',
+        explanation: 'Pos. 3 ist falsch. Für −20 °C braucht man mindestens <strong>J2</strong>. Nachbestellen: <strong>S235J2</strong>.'
+    },
+    {
+        type: 'mc',
+        q: 'Bewerten: Welche Rückmeldung an Herrn Brandl ist am besten?',
+        options: ['Pos. 3 ist falsch. S235JR ist nur bei +20 °C auf Kerbschlagarbeit geprüft. In der Tiefgarage (−20 °C) könnten die Konsolen spröde werden und plötzlich brechen. Bitte S235J2 nachbestellen.',
+                  'Pos. 3 ist falsch. Bitte etwas anderes bestellen.',
+                  'Pos. 3 ist falsch, weil S235JR rostet. Bitte Edelstahl bestellen.',
+                  'Alles passt. Wir können einbauen.'],
+        correct: 0,
+        hint: 'Eine gute Rückmeldung sagt: Welche Position? Warum gefährlich? Was nachbestellen?',
+        explanation: 'Die erste Rückmeldung nennt die Position, die Gefahr (Sprödbruch bei Kälte) und die Nachbestellung (S235J2).'
+    },
+    richtigFalsch([
+        { left: 'Die Zahl im Namen von S235JR ist die Zugfestigkeit.', answer: 'falsch' },
+        { left: 'Die Zahl im Namen von EN-GJL-200 ist die Zugfestigkeit.', answer: 'richtig' },
+        { left: 'Das H in P235GH bedeutet: für hohe Temperaturen.', answer: 'richtig' },
+        { left: 'Werkstoffnummern von Stahl beginnen mit einer 1.', answer: 'richtig' },
+        { left: 'Je kälter es ist, desto zäher wird Stahl.', answer: 'falsch' },
+        { left: '1.4401 ist ein nichtrostender Stahl.', answer: 'richtig' }
+    ], 5, 'Stahl: Streckgrenze im Namen. Gusseisen: Zugfestigkeit im Namen. Kälte macht Stahl spröde.', 'Kontrollieren: Richtig oder falsch?')
+]
+};
+
+// =====================================================================
+// Aufgaben-Engine für die Lernmodule (Aufbau wie die C#-Vorlage)
+// Aufgabentypen: mc (Auswahl), num (Zahlen eingeben, auch mit Auswahlfeldern; tol = Spielraum),
+//                match (Zuordnen), order (Reihenfolge)
+// Eine Aufgabe ist ein Objekt oder eine Funktion, die ein Objekt liefert.
+// Funktionen erzeugen bei jedem Öffnen neue Zahlen ("Neue Zahlen"-Knopf).
+// Längen werden intern als ganze Zahlen in µm gespeichert (keine Rundungsfehler).
+// Der Fortschritt wird im Browser gespeichert (localStorage) und nach einem Neuladen
+// wiederhergestellt. Eigener Speicherplatz pro Datei, also pro Thema und Variante.
+// =====================================================================
+
+// Grundlagen-Module: Standard 1–4. Ein Thema kann in tasks.js BASIC_MODULES setzen (z. B. [1, 2, 3, 4, 5]).
+const BASIC = (typeof BASIC_MODULES !== 'undefined') ? BASIC_MODULES : [1, 2, 3, 4];
+let completedModules = new Set();
+let basicQuizPassed = false;
+let current = {};
+let openNum = null;      // gerade geöffnetes Modul (oder null = Übersicht)
+
+// ---------- Hilfsfunktionen ----------
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function pickN(arr, n) { return shuffle(arr).slice(0, n); }
+
+// µm -> "24,9" (mm). dec = Nachkommastellen, sonst so wenig wie nötig (mind. 1)
+function mm(um, dec) {
+    if (dec === undefined) {
+        const a = Math.abs(um);
+        dec = (a % 100 === 0) ? 1 : (a % 10 === 0) ? 2 : 3;
+    }
+    return (um < 0 ? '−' : '') + (Math.abs(um) / 1000).toFixed(dec).replace('.', ',');
+}
+// mit Vorzeichen: +0,2 / −0,1 / 0
+function mmS(um, dec) { return um === 0 ? '0' : (um > 0 ? '+' : '') + mm(um, dec); }
+// µm mit Vorzeichen: +15 / −7 / 0
+function umS(v) { return v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v); }
+function num(n) { return String(n).replace('.', ','); }
+
+function parseNum(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(/(mm|µm|um)$/i, '')
+        .replace(/[−–]/g, '-').replace('±', '').replace(',', '.');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+}
+
+const TYPE_LABEL = {
+    mc: '✅ Auswählen',
+    num: '🔢 Rechnen',
+    match: '🔗 Zuordnen',
+    order: '↕️ Reihenfolge'
+};
+const TYPE_NOTE = {
+    mc: 'Klicke die richtige Antwort an.',
+    num: 'Tippe deine Ergebnisse ein. Komma oder Punkt ist egal.',
+    match: 'Wähle bei jeder Zeile die passende Antwort aus.',
+    order: 'Bringe die Schritte mit ▲ und ▼ in die richtige Reihenfolge.'
+};
+
+// ---------- Aufgabe vorbereiten ----------
+function resolveTask(def) {
+    const generated = (typeof def === 'function');
+    const t = generated ? def() : JSON.parse(JSON.stringify(def));
+    t.regen = generated;
+    if (t.type === 'match') {
+        const items = (t.shuffle === false) ? t.items : shuffle(t.items);
+        // Auswahlliste mischen, damit ihre Reihenfolge nicht die Lösung verrät.
+        // Nicht bei nur 2 Möglichkeiten (z. B. richtig/falsch) oder mit keepOptionOrder: true.
+        let opts = t.options;
+        if (t.keepOptionOrder !== true && opts.length > 2) {
+            const sol = items.map(it => it.answer).join('|');
+            let k = 0;
+            do { opts = shuffle(t.options); k++; }
+            while (k < 20 && opts.slice(0, items.length).join('|') === sol);
+        }
+        t.fields = items.map(it => ({ label: it.left, kind: 'select', options: opts, ans: it.answer, errors: it.errors }));
+    }
+    // typische Fehlerwerte, die zufällig gleich der Lösung sind, entfernen
+    (t.fields || []).forEach(f => { if (f.errors) f.errors = f.errors.filter(e => e.v !== f.ans); });
+    if (t.type === 'order') {
+        let cur;
+        do { cur = shuffle(t.steps.map((s, k) => k)); } while (cur.every((v, k) => v === k));
+        t.cur = cur;
+    }
+    return t;
+}
+
+function qDiv(n, i) { return document.querySelector('.quiz-question[data-module="' + n + '"][data-question="' + i + '"]'); }
+
+// ---------- Darstellung ----------
+function renderTask(n, i) {
+    const t = current[n][i];
+    const id = n + '_' + i;
+    let h = '<div class="quiz-question task-' + t.type + '" data-module="' + n + '" data-question="' + i + '">';
+    h += '<div class="task-head"><span class="task-type">' + TYPE_LABEL[t.type] + '</span>' +
+         (t.book ? '<span class="task-book">📘 Tabellenbuch</span>' : '') + '</div>';
+    h += '<p>' + (i + 1) + '. ' + t.q + '</p>';
+    if (t.svg) h += '<div class="sketch">' + t.svg + '</div>';
+    h += '<div class="task-note">' + (t.note || TYPE_NOTE[t.type]) + '</div>';
+
+    if (t.type === 'mc') {
+        t.options.forEach((opt, j) => {
+            h += '<div class="quiz-option" onclick="answerMC(' + n + ',' + i + ',' + j + ')">' +
+                 '<input type="radio" name="q' + id + '" id="q' + id + '_' + j + '">' +
+                 '<label for="q' + id + '_' + j + '">' + opt + '</label></div>';
+        });
+    } else if (t.type === 'order') {
+        h += '<ol class="order-list">';
+        t.cur.forEach((si, pos) => {
+            h += '<li class="order-item"><span class="order-text">' + t.steps[si] + '</span>' +
+                 '<span class="order-btns">' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',-1)" aria-label="nach oben"' + (pos === 0 ? ' disabled' : '') + '>▲</button>' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',1)" aria-label="nach unten"' + (pos === t.cur.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                 '</span></li>';
+        });
+        h += '</ol>';
+    } else {
+        h += '<div class="fields">';
+        t.fields.forEach((f, k) => {
+            const fid = 'in' + id + '_' + k;
+            h += '<div class="field-row" id="row' + id + '_' + k + '">' +
+                 '<label class="field-label" for="' + fid + '">' + f.label + '</label><div class="field-input">';
+            if (f.kind === 'select') {
+                h += '<select id="' + fid + '"><option value="">– bitte wählen –</option>' +
+                     f.options.map(o => '<option>' + o + '</option>').join('') + '</select>';
+            } else {
+                if (f.prefix) h += '<span class="field-pre">' + f.prefix + '</span>';
+                h += '<input type="text" inputmode="decimal" autocomplete="off" id="' + fid + '"' +
+                     ' onkeydown="if(event.key===\'Enter\')checkTask(' + n + ',' + i + ')">';
+                h += '<span class="field-unit">' + f.unit + '</span>';
+            }
+            h += '</div><div class="field-msg"></div></div>';
+        });
+        h += '</div>';
+    }
+
+    h += '<div class="task-buttons">';
+    if (t.type !== 'mc') h += '<button type="button" class="btn-check" onclick="checkTask(' + n + ',' + i + ')">Prüfen</button>';
+    if (t.regen) h += '<button type="button" class="btn-new" onclick="newTask(' + n + ',' + i + ')">🎲 ' + (t.newLabel || (t.type === 'num' ? 'Neue Zahlen' : 'Neue Aufgabe')) + '</button>';
+    h += '</div>';
+    h += '<div class="quiz-feedback" data-feedback="' + n + '-' + i + '"></div></div>';
+    return h;
+}
+
+function setResult(n, i, ok, extra) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    const fb = qd.querySelector('.quiz-feedback');
+    fb.classList.add('show');
+    fb.classList.toggle('correct', ok);
+    fb.classList.toggle('wrong', !ok);
+    qd.classList.toggle('correct', ok);
+    qd.classList.toggle('wrong', !ok);
+    fb.innerHTML = ok ? '✓ Richtig! ' + t.explanation
+                      : '✗ Noch nicht ganz richtig. ' + (extra || '') + 'Hinweis: ' + t.hint;
+    if (ok) qd.querySelectorAll('input[type=text], select').forEach(el => el.disabled = true);
+}
+
+// ---------- Antworten prüfen ----------
+function answerMC(n, i, j) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    qd.querySelectorAll('input[type="radio"]').forEach((r, k) => { r.checked = (k === j); });
+    t.picked = j;
+    setResult(n, i, j === t.correct);
+    saveState();
+}
+
+function checkTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    let ok = true, empty = false;
+    t.checked = true;
+
+    if (t.type === 'order') {
+        ok = t.cur.every((v, k) => v === k);
+        qd.querySelectorAll('.order-item').forEach((li, pos) => {
+            li.classList.toggle('ok', t.cur[pos] === pos);
+            li.classList.toggle('bad', t.cur[pos] !== pos);
+        });
+        setResult(n, i, ok);
+        saveState();
+        return;
+    }
+
+    t.fields.forEach((f, k) => {
+        const row = document.getElementById('row' + n + '_' + i + '_' + k);
+        const el = row.querySelector('input, select');
+        const msgEl = row.querySelector('.field-msg');
+        let good = false, msg = '';
+        if (f.kind === 'select') {
+            if (!el.value) { msg = 'Bitte wähle etwas aus.'; empty = true; }
+            else {
+                good = (el.value === f.ans);
+                const e = !good && f.errors && f.errors.find(e => e.v === el.value);
+                if (e) msg = e.msg;
+            }
+        } else {
+            const v = parseNum(el.value);
+            if (el.value.trim() === '') { msg = 'Bitte trage eine Zahl ein.'; empty = true; }
+            else if (isNaN(v)) { msg = 'Das ist keine Zahl. Beispiel: 24,98'; }
+            else {
+                // scale: Stellen der Prüfung (Standard 1000 = drei Nachkommastellen; ans und tol in derselben Stufe)
+                let x = (f.unit === 'µm') ? Math.round(v) : Math.round(v * (f.scale || 1000));
+                if (f.prefix === '±') x = Math.abs(x);
+                // tol: erlaubter Spielraum (gleiche Einheit wie ans), z. B. für Werte aus verschiedenen Tabellenbüchern
+                good = f.tol ? Math.abs(x - f.ans) <= f.tol
+                             : (x === f.ans) && (f.unit !== 'µm' || Math.abs(v - Math.round(v)) < 1e-9);
+                if (!good) {
+                    const e = f.errors && f.errors.find(e => e.v === x);
+                    if (e) msg = e.msg;
+                    else if (f.positive && x === -f.ans) msg = 'Die Toleranz ist immer positiv.';
+                }
+            }
+        }
+        row.classList.toggle('ok', good);
+        row.classList.toggle('bad', !good);
+        msgEl.textContent = msg;
+        if (!good) ok = false;
+    });
+    setResult(n, i, ok, empty ? 'Es fehlen noch Eingaben. ' : '');
+    saveState();
+}
+
+function moveStep(n, i, pos, dir) {
+    const t = current[n][i];
+    const p2 = pos + dir;
+    if (p2 < 0 || p2 >= t.cur.length) return;
+    [t.cur[pos], t.cur[p2]] = [t.cur[p2], t.cur[pos]];
+    t.checked = false;
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+function newTask(n, i) {
+    current[n][i] = resolveTask(TASKS[n][i]);
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+// ---------- Module öffnen und abschließen ----------
+function openModule(moduleNum) {
+    if (moduleNum > BASIC.length && !basicQuizPassed) {
+        alert('🔒 Dieses Modul ist noch gesperrt. Schließe zuerst die Module 1 bis ' + BASIC.length + ' ab!');
+        return;
+    }
+    current = {};
+    current[moduleNum] = TASKS[moduleNum].map(resolveTask);
+    showModule(moduleNum);
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function showModule(moduleNum) {
+    openNum = moduleNum;
+    document.getElementById('module-grid').style.display = 'none';
+    const module = modules[moduleNum];
+
+    let html = '<div class="module-content active">' +
+               '<h2>' + module.title + '</h2>' + module.content +
+               '<div class="quiz-section"><h3>📝 Verständnis-Check</h3>';
+    for (let i = 0; i < current[moduleNum].length; i++) html += renderTask(moduleNum, i);
+    html += '</div>' +
+            '<button class="btn btn-back" onclick="backToOverview()">← Übersicht</button>' +
+            '<button class="btn" onclick="completeModule(' + moduleNum + ')">Modul abschließen →</button>' +
+            '</div>';
+    document.getElementById('module-content-container').innerHTML = html;
+}
+
+function completeModule(moduleNum) {
+    for (let i = 0; i < current[moduleNum].length; i++) {
+        const qd = qDiv(moduleNum, i);
+        if (!qd || !qd.classList.contains('correct')) {
+            alert('Aufgabe ' + (i + 1) + ' ist noch nicht richtig gelöst. Löse zuerst alle Aufgaben. Dann kannst du das Modul abschließen.');
+            qd.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+    }
+    completedModules.add(moduleNum);
+    checkUnlocks();
+    updateProgress();
+    saveState();
+    alert('🎉 Modul ' + moduleNum + ' geschafft!');
+    backToOverview();
+}
+
+function backToOverview() {
+    openNum = null;
+    current = {};
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function checkUnlocks(silent) {
+    if (BASIC.every(m => completedModules.has(m)) && !basicQuizPassed) {
+        basicQuizPassed = true;
+        const profi = Object.keys(modules).map(Number).filter(m => m > BASIC.length);
+        if (!silent) alert('🔓 Super! Du hast die Grundlagen geschafft. Die Profi-Module ' +
+                         (profi.length > 1 ? profi.slice(0, -1).join(', ') + ' und ' + profi[profi.length - 1] : profi.join('')) + ' sind jetzt frei!');
+        profi.forEach(m => {
+            const card = document.getElementById('card-' + m);
+            card.classList.remove('locked');
+            card.querySelector('.module-description').textContent = UNLOCK_TEXT[m];
+        });
+    }
+}
+
+function updateProgress() {
+    const total = Object.keys(modules).length;
+    const bar = document.getElementById('progress');
+    bar.style.width = (completedModules.size / total * 100) + '%';
+    bar.textContent = completedModules.size + ' von ' + total + ' Modulen abgeschlossen';
+    completedModules.forEach(m => {
+        const card = document.getElementById('card-' + m);
+        if (card) card.classList.add('completed');
+    });
+    if (completedModules.size === total) document.getElementById('badge').classList.add('show');
+}
+
+// ---------- Fortschritt speichern und wiederherstellen ----------
+// Alles bleibt nur im Browser dieses Geräts. Nichts wird verschickt.
+// Der Schlüssel enthält den Pfad der Datei (Thema + Variante) und einen Fingerabdruck
+// der Aufgaben. Ändern sich Module oder Aufgabenzahl, wird ein alter Stand ignoriert.
+const STORE_KEY = 'lernmodule:' + location.pathname + ':' +
+    Object.keys(TASKS).map(n => n + '.' + TASKS[n].length).join('-') + ':b' + BASIC.length;
+let restoring = false;
+let resetting = false;   // beim Zurücksetzen nichts mehr speichern
+
+function storageGet() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
+}
+function storageSet(v) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); return true; } catch (e) { return false; }
+}
+
+// Eingaben aus den Feldern in die Aufgaben-Objekte übernehmen
+function captureInputs() {
+    if (openNum === null || !current[openNum]) return;
+    current[openNum].forEach((t, i) => {
+        if (!t.fields) return;
+        t.vals = t.fields.map((f, k) => {
+            const el = document.getElementById('in' + openNum + '_' + i + '_' + k);
+            return el ? el.value : '';
+        });
+    });
+}
+
+function saveState() {
+    if (restoring || resetting) return;
+    captureInputs();
+    storageSet({
+        v: 1,
+        done: Array.from(completedModules),
+        open: openNum,
+        tasks: openNum !== null ? current[openNum] : null,
+        y: openNum !== null ? Math.round(window.scrollY) : 0
+    });
+}
+
+function restoreTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    if (!qd) return;
+    if (t.type === 'mc') {
+        if (typeof t.picked === 'number') answerMC(n, i, t.picked);
+        return;
+    }
+    if (t.vals) t.vals.forEach((val, k) => {
+        const el = document.getElementById('in' + n + '_' + i + '_' + k);
+        if (el) el.value = val;
+    });
+    if (t.checked) checkTask(n, i);
+}
+
+function restoreState() {
+    const st = storageGet();
+    if (!st || st.v !== 1) return false;
+    restoring = true;
+    try {
+        (st.done || []).forEach(m => { if (modules[m]) completedModules.add(m); });
+        checkUnlocks(true);
+        updateProgress();
+        const n = st.open;
+        if (n !== null && modules[n] && Array.isArray(st.tasks) && st.tasks.length === TASKS[n].length &&
+            (n <= BASIC.length || basicQuizPassed)) {
+            current = {};
+            current[n] = st.tasks;
+            showModule(n);
+            for (let i = 0; i < st.tasks.length; i++) restoreTask(n, i);
+            window.scrollTo(0, st.y || 0);
+        }
+    } catch (e) {
+        // Gespeicherter Stand passt nicht: neu anfangen
+        completedModules = new Set();
+        basicQuizPassed = false;
+        current = {};
+        backToOverviewSilent();
+    }
+    restoring = false;
+    saveState();
+    return completedModules.size > 0 || openNum !== null;
+}
+
+function backToOverviewSilent() {
+    openNum = null;
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+}
+
+function resetProgress() {
+    if (!confirm('Willst du wirklich von vorne anfangen? Dein ganzer Fortschritt in diesem Lernmodul wird gelöscht.')) return;
+    resetting = true;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.reload();
+}
+
+function showToast(text) {
+    const el = document.createElement('div');
+    el.className = 'save-toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('hide'), 3500);
+    setTimeout(() => el.remove(), 4200);
+}
+
+(function initSaving() {
+    const css = document.createElement('style');
+    css.textContent =
+        '.save-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;' +
+        'margin:-15px 0 25px 0;font-size:15px;color:#94a3b8;}' +
+        '.save-bar button{background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:8px;' +
+        'padding:8px 14px;font-size:15px;cursor:pointer;}' +
+        '.save-bar button:hover{color:#f8fafc;border-color:#94a3b8;}' +
+        '.save-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;width:max-content;' +
+        'background:#1e293b;color:#f8fafc;border:2px solid #10b981;border-radius:10px;padding:14px 20px;' +
+        'font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .6s;max-width:calc(100% - 32px);text-align:center;}' +
+        '.save-toast.hide{opacity:0;}';
+    document.head.appendChild(css);
+
+    // Prüfen, ob der Browser speichern darf
+    let canSave = false;
+    try { localStorage.setItem('lernmodule:test', '1'); localStorage.removeItem('lernmodule:test'); canSave = true; } catch (e) {}
+
+    const bar = document.querySelector('.progress-bar');
+    if (canSave && bar) {
+        const info = document.createElement('div');
+        info.className = 'save-bar';
+        info.innerHTML = '<span>💾 Dein Fortschritt wird auf diesem Gerät gespeichert.</span>' +
+                         '<button type="button" onclick="resetProgress()">↺ Von vorne anfangen</button>';
+        bar.insertAdjacentElement('afterend', info);
+    }
+    if (!canSave) return;
+
+    // Eingaben merken, auch bevor "Prüfen" gedrückt wird
+    let timer = null;
+    document.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(saveState, 400); });
+    document.addEventListener('change', saveState);
+    let sTimer = null;
+    window.addEventListener('scroll', () => {
+        if (openNum === null) return;
+        clearTimeout(sTimer); sTimer = setTimeout(saveState, 500);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+
+    if (restoreState()) showToast('👋 Willkommen zurück! Dein Fortschritt ist wieder da.');
+})();
+
+    </script>
+</body>
+</html>
