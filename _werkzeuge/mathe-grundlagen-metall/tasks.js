@@ -7,6 +7,9 @@
 // tol = erlaubter Spielraum, z. B. wegen π oder Runden.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Mathe-Grundlagen Metall' };
+
 const BASIC_MODULES = [1, 2, 3, 4, 5];
 const UNLOCK_TEXT = {
     6: 'Formeln umstellen mit dem Waage-Prinzip.',

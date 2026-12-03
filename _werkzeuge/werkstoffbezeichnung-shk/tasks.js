@@ -7,6 +7,9 @@
 // nur einzelne Werte als Lösungen.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Werkstoffbezeichnung (SHK)' };
+
 const BASIC_MODULES = [1, 2, 3, 4, 5];
 const UNLOCK_TEXT = {
     6: 'Prüfe den Lieferschein: Welche Position passt nicht zum Einsatzort?'

@@ -7,6 +7,9 @@
 // m′- und m″-Werte in den Aufgaben sind selbst berechnet (ρ Stahl = 7,85), nicht abgeschrieben.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Masse und Dichte (Metall)' };
+
 const UNLOCK_TEXT = {
     5: 'Rohre, Buchsen und Lasten am Kran: Volumen und Masse in der Werkstatt.',
     6: 'Unbekannter Werkstoff? Mit der Dichte findest du heraus, was es ist.',

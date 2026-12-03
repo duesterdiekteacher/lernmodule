@@ -7,6 +7,9 @@
 // zuerst nachgeschlagen; Modul 1–3 nennen den Wert im Lerntext nicht.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Werkstoffe Metall' };
+
 const BASIC_MODULES = [1, 2, 3, 4, 5];
 const UNLOCK_TEXT = {
     6: 'Das neue Regal einräumen: Fächer beschriften, Kiste einsortieren, nachzählen.',

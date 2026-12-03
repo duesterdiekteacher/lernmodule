@@ -7,6 +7,9 @@
 // m′- und m″-Werte in den Aufgaben sind selbst berechnet (nicht abgeschrieben).
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Masse und Dichte (SHK)' };
+
 const UNLOCK_TEXT = {
     5: 'Rohre, Speicher und Heizöltank: Volumen und Masse auf der Baustelle.',
     6: 'Unbekannter Werkstoff? Mit der Dichte findest du heraus, was es ist.',

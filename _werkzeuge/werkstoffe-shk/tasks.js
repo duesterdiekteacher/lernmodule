@@ -6,6 +6,9 @@
 // Keine Seitenzahlen nennen: Das Modul soll mit jeder Auflage funktionieren.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Werkstoffe im SHK' };
+
 const UNLOCK_TEXT = {
     5: 'Mehrschichtverbundrohr, Keramik, Glas und Hanf. Und: Findest du den Fehler?',
     6: 'Den passenden Werkstoff wählen. Fließregel. Masse mit dem Tabellenbuch berechnen.'

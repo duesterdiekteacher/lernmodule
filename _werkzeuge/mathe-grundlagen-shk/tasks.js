@@ -5,6 +5,9 @@
 // (2,35 -> 2350). tol = erlaubter Spielraum, z. B. wegen π oder Runden.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Mathe-Grundlagen SHK' };
+
 const UNLOCK_TEXT = {
     5: 'Formeln umstellen mit dem Waage-Prinzip.',
     6: 'Rohrinhalt, Badewanne füllen, Speicher und Zuschnitt: Mathe auf der Baustelle.'
