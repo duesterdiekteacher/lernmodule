@@ -5,6 +5,9 @@
 // Keine Seitenzahlen nennen: Das Modul soll mit jeder Auflage funktionieren.
 // =====================================================================
 
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Toleranzen' };
+
 const UNLOCK_TEXT = {
     5: 'Was bedeutet Ø30 h6? Grundabmaß, Toleranzgrad und Mikrometer.',
     6: 'Abmaße mit dem Tabellenbuch bestimmen und Tims Welle prüfen.'
