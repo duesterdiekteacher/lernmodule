@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messen und Prüfen – Lernmodul</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #38bdf8;
+        }
+        
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+            color: #cbd5e1;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #0ea5e9, #22c55e);
+            height: 30px;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .module-card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+        
+        .module-card:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+        }
+        
+        /* Module 5 und 6 farblich dezent abgesetzt (dunkles Indigo) */
+        .module-card.advanced-card {
+            background: #16122c;
+            border-color: #4c1d95;
+        }
+        
+        .module-card.advanced-card:hover:not(.locked) {
+            border-color: #a855f7;
+            box-shadow: 0 8px 15px rgba(168, 85, 247, 0.2);
+        }
+        
+        .module-card.completed {
+            border-color: #22c55e !important;
+        }
+        
+        .module-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #22c55e;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .module-card.locked {
+            background: #0f111a;
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        
+        .module-card.locked::before {
+            content: "🔒";
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 20px;
+        }
+        
+        .module-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .module-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+        
+        .module-description {
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .module-content {
+            display: none;
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .module-content.active {
+            display: block;
+        }
+        
+        .module-content h2 {
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+        
+        .module-content h3 {
+            color: #38bdf8;
+            font-size: 24px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .module-content p {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        /* Nebeneinander-Layout für Code und UML */
+        .split-layout {
+            display: table;
+            width: 100%;
+            margin: 20px 0;
+            table-layout: fixed;
+        }
+        
+        .split-cell-code {
+            display: table-cell;
+            width: 55%;
+            vertical-align: top;
+            padding-right: 20px;
+        }
+        
+        .split-cell-diagram {
+            display: table-cell;
+            width: 45%;
+            vertical-align: top;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.4);
+        }
+        
+        @media (max-width: 850px) {
+            .split-layout, .split-cell-code, .split-cell-diagram {
+                display: block;
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Visual Studio Code Dark Highlighting mit Zeilenumbrüchen */
+        .code-block {
+            background: #1e1e1e;
+            color: #dcdcdc;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border-left: 4px solid #569cd6;
+            overflow-x: auto;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre; /* Behält Zeilenumbrüche zwingend bei */
+        }
+        
+        .code-keyword { color: #569cd6; }
+        .code-type { color: #4ec9b0; }
+        .code-string { color: #d69d85; }
+        .code-comment { color: #57a64a; font-style: italic; }
+        .code-number { color: #b5cea8; }
+        
+        .info-box {
+            background: #0c4a6e;
+            border-left: 5px solid #0ea5e9;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        
+        .info-box h4 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .info-box p {
+            color: #e2e8f0;
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+        
+        /* Farbschema für das Quiz bleibt in allen Modulen identisch */
+        .quiz-section {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            border: 1px solid #334155;
+        }
+        
+        .quiz-section h3 {
+            color: #e2e8f0;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-question {
+            background: #1e293b;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #334155;
+        }
+        
+        .quiz-question.correct {
+            border-color: #22c55e;
+            background: #064e3b;
+        }
+        
+        .quiz-question.wrong {
+            border-color: #ef4444;
+            background: #7f1d1d;
+        }
+        
+        .quiz-question p {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #f8fafc;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            background: #334155;
+            transition: background 0.2s, transform 0.1s;
+        }
+        
+        .quiz-option:hover {
+            background: #475569;
+            transform: scale(1.01);
+        }
+        
+        .quiz-option input {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .quiz-option label {
+            cursor: pointer;
+            color: #f1f5f9;
+            width: 100%;
+        }
+        
+        .quiz-feedback {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: #10b981;
+            color: white;
+        }
+        
+        .quiz-feedback.wrong {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+        
+        .btn-back {
+            background: #64748b;
+            margin-right: 10px;
+        }
+        
+        .btn-back:hover {
+            background: #475569;
+        }
+        
+        .badge {
+            display: none;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+        
+        .badge.show {
+            display: block;
+        }
+        
+        .badge h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .badge-icon {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        ul li, ol li {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #1f2937;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #374151;
+        }
+        
+        th {
+            background: #111827;
+            color: #38bdf8;
+        }
+        
+        tr:nth-child(even) {
+            background: #283548;
+        }
+        
+        /* UML Design via SVG */
+        .uml-class-box {
+            fill: #1e293b;
+            stroke: #38bdf8;
+            stroke-width: 2;
+        }
+        .uml-text {
+            fill: #f8fafc;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+        }
+        .uml-title {
+            font-weight: bold;
+            fill: #38bdf8;
+        }
+        .uml-line {
+            stroke: #334155;
+            stroke-width: 1.5;
+        }
+        .uml-arrow {
+            stroke: #38bdf8;
+            stroke-width: 2;
+            fill: #0f172a;
+        }
+        .uml-arrow-conflict {
+            stroke: #ef4444;
+            stroke-width: 2;
+            fill: #7f1d1d;
+            stroke-dasharray: 4;
+        }
+    
+        .table-wrap { overflow-x: auto; }
+        .table-wrap table { min-width: 420px; }
+        .sketch {
+            text-align: center;
+            margin: 25px 0;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+        }
+        .sketch svg { width: 100%; max-width: 560px; height: auto; }
+        .sketch .caption { font-size: 14px; color: #94a3b8; margin: 10px 0 0 0; }
+        .book-box {
+            background: #3b2a0a;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        .book-box h4 { color: #fbbf24; margin-bottom: 10px; font-size: 18px; }
+        .book-box p { color: #fde68a; font-size: 16px; margin-bottom: 0; }
+        .formula {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            color: #e2e8f0;
+            font-size: 18px;
+            line-height: 1.9;
+        }
+        .ok { color: #4ade80; font-weight: bold; }
+        .nok { color: #f87171; font-weight: bold; }
+        .header .book-hint {
+            display: inline-block;
+            margin-top: 15px;
+            background: #3b2a0a;
+            border: 1px solid #f59e0b;
+            color: #fde68a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .progress-fill { min-width: fit-content; padding: 0 14px; white-space: nowrap; }
+        @media (max-width: 600px) {
+            .sketch { overflow-x: auto; padding: 15px 10px; }
+            .sketch svg { min-width: 500px; }
+            .module-content { padding: 22px 16px; }
+            .header h1 { font-size: 32px; }
+            .module-content h2 { font-size: 26px; }
+        }
+
+        /* ---------- Aufgabentypen ---------- */
+        .task-head { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .task-type, .task-book {
+            font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+            background: #0f172a; border: 1px solid #475569; color: #cbd5e1;
+        }
+        .task-book { border-color: #f59e0b; color: #fde68a; background: #3b2a0a; }
+        .task-note { color: #94a3b8; font-size: 15px; margin: -5px 0 12px 0; }
+        .quiz-question .sketch { margin: 10px 0 15px 0; }
+        .fields { display: flex; flex-direction: column; gap: 10px; }
+        .field-row {
+            display: grid; grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.3fr);
+            gap: 4px 14px; align-items: center;
+            background: #273449; border: 2px solid transparent; border-radius: 8px; padding: 10px 12px;
+        }
+        .field-row.ok { border-color: #22c55e; }
+        .field-row.bad { border-color: #ef4444; }
+        .field-label { color: #f1f5f9; font-size: 17px; }
+        .field-input { display: flex; align-items: center; gap: 8px; }
+        .field-input input, .field-input select {
+            background: #0f172a; color: #f8fafc; border: 2px solid #475569; border-radius: 6px;
+            font-size: 18px; padding: 8px 10px; font-family: inherit;
+        }
+        .field-input input { width: 9em; font-family: 'Consolas', 'Courier New', monospace; }
+        .field-input select { width: 100%; max-width: 320px; font-size: 16px; }
+        .field-input input:focus, .field-input select:focus { outline: none; border-color: #38bdf8; }
+        .field-input input:disabled, .field-input select:disabled { opacity: 0.85; }
+        .field-pre, .field-unit { color: #cbd5e1; font-size: 17px; }
+        .field-msg { grid-column: 1 / -1; color: #fecaca; font-size: 15px; }
+        .field-msg:empty { display: none; }
+        .order-list { list-style: decimal; margin-left: 28px; }
+        .order-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #273449; border: 2px solid transparent; border-radius: 8px;
+            padding: 8px 10px; margin-bottom: 8px; color: #f1f5f9;
+        }
+        .order-item.ok { border-color: #22c55e; }
+        .order-item.bad { border-color: #ef4444; }
+        .order-btns { display: flex; gap: 6px; flex-shrink: 0; }
+        .order-btns button {
+            background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px;
+            width: 38px; height: 34px; font-size: 15px; cursor: pointer;
+        }
+        .order-btns button:hover:not(:disabled) { background: #475569; }
+        .order-btns button:disabled { opacity: 0.3; cursor: default; }
+        .task-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .btn-check, .btn-new {
+            border: none; border-radius: 8px; padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .btn-check { background: #0ea5e9; color: white; }
+        .btn-check:hover { background: #0284c7; }
+        .btn-new { background: #334155; color: #f1f5f9; border: 1px solid #64748b; }
+        .btn-new:hover { background: #475569; }
+        .quiz-feedback { line-height: 1.6; }
+        @media (max-width: 600px) {
+            .field-row { grid-template-columns: 1fr; }
+            .field-input input { width: 100%; }
+            .quiz-section { padding: 18px 10px; }
+            .quiz-question { padding: 14px 10px; }
+        }
+
+        .sketch { overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📏 Messen und Prüfen 📏</h1>
+            <p>Prüfarten, Prüfmittel und der Messschieber. Am Ende wählst du das richtige Messmittel aus.</p>
+            <div class="book-hint">📏 Mit Messschieber-Training zum Ablesen.</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 0%;">0 von 7 Modulen abgeschlossen</div>
+        </div>
+
+        <!-- MODULE GRID -->
+        <div class="module-grid" id="module-grid">
+            <div class="module-card" id="card-1" onclick="openModule(1)">
+                <div class="module-icon">🔍</div>
+                <div class="module-title">Modul 1: Was ist Prüfen?</div>
+                <div class="module-description">Subjektiv oder objektiv? Messen oder Lehren?</div>
+            </div>
+
+            <div class="module-card" id="card-2" onclick="openModule(2)">
+                <div class="module-icon">🧰</div>
+                <div class="module-title">Modul 2: Prüfmittel</div>
+                <div class="module-description">Formlehre, Maßlehre, Grenzlehre, Maßverkörperung und Messgeräte.</div>
+            </div>
+
+            <div class="module-card" id="card-3" onclick="openModule(3)">
+                <div class="module-icon">📏</div>
+                <div class="module-title">Modul 3: Der Messschieber</div>
+                <div class="module-description">Aufbau, richtig messen und den 1/10-Nonius ablesen.</div>
+            </div>
+
+            <div class="module-card" id="card-4" onclick="openModule(4)">
+                <div class="module-icon">🔬</div>
+                <div class="module-title">Modul 4: Der 1/20-Nonius</div>
+                <div class="module-description">Genauer ablesen: auf 0,05 mm.</div>
+            </div>
+
+            <div class="module-card" id="card-5" onclick="openModule(5)">
+                <div class="module-icon">⚠️</div>
+                <div class="module-title">Modul 5: Messfehler</div>
+                <div class="module-description">Systematisch oder zufällig? Temperatur, Parallaxe und Co.</div>
+            </div>
+
+            <div class="module-card advanced-card locked" id="card-6" onclick="openModule(6)">
+                <div class="module-icon">✅</div>
+                <div class="module-title">Modul 6: Ist das Maß in Ordnung?</div>
+                <div class="module-description">Gesperrt. Schließe zuerst die Module 1 bis 5 ab.</div>
+            </div>
+
+            <div class="module-card advanced-card locked" id="card-7" onclick="openModule(7)">
+                <div class="module-icon">🏆</div>
+                <div class="module-title">Modul 7: Die Goldene Regel</div>
+                <div class="module-description">Gesperrt. Danach wählst du das passende Messmittel aus.</div>
+            </div>
+        </div>
+
+        <!-- MODULE CONTENT SECTIONS -->
+        <div id="module-content-container"></div>
+
+        <!-- BADGE -->
+        <div class="badge" id="badge">
+            <div class="badge-icon">🏅</div>
+            <h2>Herzlichen Glückwunsch!</h2>
+            <p style="font-size: 20px;">Du hast alle Grundlagen- und Profi-Module geschafft.</p>
+            <h2 id="expert-title" style="margin-top: 20px; color: #f8fafc;">MESS-PROFI!</h2>
+        </div>
+    </div>
+
+    <script>
+const modules = {
+  "1": {
+    "title": "Modul 1: Was ist Prüfen?",
+    "content": "\n\n<div class=\"info-box\">\n<h4>🔧 Die Situation</h4>\n<p>Du hast an der Fräsmaschine dein erstes Bauteil gefertigt. Bevor es weitergeht, sagt dein Ausbilder: „Erst prüfen! Stimmen alle Maße?“</p>\n<p>Dafür musst du wissen: Welche Prüfmittel gibt es? Wie liest man einen Messschieber richtig ab? Und welches Messgerät ist genau genug?</p>\n</div>\n\n<h3>Prüfen</h3>\n<p><strong>Prüfen</strong> heißt: feststellen, ob ein Gegenstand die geforderten Merkmale hat. Zum Beispiel: Stimmt das Maß? Ist die Oberfläche glatt? Ist der Winkel richtig?</p>\n\n<h3>Subjektives Prüfen</h3>\n<p>Man prüft <strong>nur mit den Sinnen</strong>, ohne Hilfsmittel:</p>\n<ul>\n<li><strong>Sehen:</strong> Sichtprüfung, z. B. Kratzer, Risse</li>\n<li><strong>Fühlen:</strong> z. B. Grat an einer Kante, Funktionsprüfung</li>\n<li><strong>Hören:</strong> z. B. Motorgeräusche</li>\n<li><strong>Riechen:</strong> z. B. Brandgeruch, verdorbener Kühlschmierstoff</li>\n</ul>\n<p>Das Ergebnis hängt vom Prüfer ab. Zwei Personen können verschieden urteilen.</p>\n\n<h3>Objektives Prüfen</h3>\n<p>Man prüft <strong>mit Prüfmitteln</strong>. Es gibt zwei Arten:</p>\n<div class=\"table-wrap\"><table><tr><th></th><th>Messen</th><th>Lehren</th></tr><tr><td>Womit?</td><td>mit einem Messgerät</td><td>mit einer Lehre</td></tr><tr><td>Was macht man?</td><td>eine Größe ermitteln</td><td>mit einem passenden Gegenstand vergleichen</td></tr><tr><td>Ergebnis</td><td><strong>Messwert</strong> (Zahl), z. B. 24,95 mm</td><td><strong>gut</strong> oder <strong>Ausschuss</strong></td></tr></table></div>\n<div class=\"sketch\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Übersicht: Arten des Prüfens</h4><svg viewBox=\"0 0 600 250\" role=\"img\" aria-label=\"Übersicht der Prüfarten mit vier Nummern\"><line x1=\"300\" y1=\"40\" x2=\"150\" y2=\"80\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"300\" y1=\"40\" x2=\"450\" y2=\"80\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"450\" y1=\"115\" x2=\"360\" y2=\"160\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"450\" y1=\"115\" x2=\"540\" y2=\"160\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"230.0\" y=\"8.0\" width=\"140\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"300\" y=\"30\" fill=\"#f8fafc\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Prüfen</text><rect x=\"65.0\" y=\"80.0\" width=\"170\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"98\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"90\" y=\"103\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><text x=\"160\" y=\"103\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">mit den Sinnen</text><text x=\"150\" y=\"136\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">sehen, fühlen, hören, riechen</text><rect x=\"365.0\" y=\"80.0\" width=\"170\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"390\" cy=\"98\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"390\" y=\"103\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><text x=\"460\" y=\"103\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">mit Prüfmitteln</text><rect x=\"290.0\" y=\"160.0\" width=\"140\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"178\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"360\" y=\"183\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><text x=\"360\" y=\"214\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Ergebnis: gut oder Ausschuss</text><rect x=\"485.0\" y=\"160.0\" width=\"110\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"540\" cy=\"178\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"540\" y=\"183\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><text x=\"530\" y=\"232\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Ergebnis: Zahlenwert</text></svg><p class=\"caption\">Die Nummern sind die Aufgabe unten.</p></div>\n"
+  },
+  "2": {
+    "title": "Modul 2: Prüfmittel",
+    "content": "\n<h3>Messgeräte</h3>\n<ul>\n<li><strong>Maßverkörperungen</strong> haben feste Striche oder ein festes Maß, z. B. Stahlmaßstab, Parallelendmaße, Winkelendmaße.</li>\n<li><strong>Anzeigende Messgeräte</strong> haben eine bewegliche Marke, einen Zeiger oder eine Ziffernanzeige, z. B. Messschieber, Messuhr, Bügelmessschraube, Winkelmesser.</li>\n</ul>\n\n<h3>Lehren</h3>\n<p>Eine Lehre gibt <strong>keinen Zahlenwert</strong>. Sie zeigt nur: passt oder passt nicht.</p>\n<ul>\n<li><strong>Maßlehren</strong> verkörpern ein Maß. Oft gibt es sie als Satz mit vielen Größen, z. B. Parallelendmaße.</li>\n<li><strong>Formlehren</strong> prüfen eine Form: Winkel, Radius oder Gewinde. Man hält die Lehre ans Werkstück und schaut gegen das Licht. Sieht man einen Lichtspalt, passt die Form nicht. Das heißt <strong>Lichtspaltverfahren</strong>. Beispiele: Haarwinkel, Radienlehre, Gewindelehre.</li>\n<li><strong>Grenzlehren</strong> haben zwei Seiten: Die <strong>Gutseite</strong> verkörpert das eine Grenzmaß, die <strong>Ausschussseite</strong> das andere. Beispiele: Grenzrachenlehre für Wellen, Grenzlehrdorn für Bohrungen.</li>\n</ul>\n\n<h3>So arbeitet die Grenzrachenlehre</h3>\n<div class=\"table-wrap\"><table><tr><th>Gutseite</th><th>Ausschussseite</th><th>Ergebnis</th></tr><tr><td>geht drüber</td><td>geht nicht drüber</td><td><span class='ok'>gut</span></td></tr><tr><td>geht nicht drüber</td><td>geht nicht drüber</td><td><span class='nok'>Welle zu dick</span> → nacharbeiten</td></tr><tr><td>geht drüber</td><td>geht auch drüber</td><td><span class='nok'>Welle zu dünn</span> → Ausschuss</td></tr></table></div>\n<div class=\"info-box\"><h4>🤔 Messschieber oder Schieblehre?</h4><p>Viele sagen „Schieblehre“. Fachlich richtig ist <strong>Messschieber</strong>: Man liest damit einen Zahlenwert ab. Eine Lehre liefert keinen Zahlenwert.</p></div>\n"
+  },
+  "3": {
+    "title": "Modul 3: Der Messschieber",
+    "content": "\n<h3>Aufbau</h3>\n<div class=\"sketch\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Messschieber</h4><svg viewBox=\"0 0 620 270\" role=\"img\" aria-label=\"Messschieber mit sechs Nummern\"><rect x=\"60\" y=\"92\" width=\"500\" height=\"34\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><line x1=\"270\" y1=\"126\" x2=\"270\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"277\" y1=\"126\" x2=\"277\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"284\" y1=\"126\" x2=\"284\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"291\" y1=\"126\" x2=\"291\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"298\" y1=\"126\" x2=\"298\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"305\" y1=\"126\" x2=\"305\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"312\" y1=\"126\" x2=\"312\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"319\" y1=\"126\" x2=\"319\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"326\" y1=\"126\" x2=\"326\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"333\" y1=\"126\" x2=\"333\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"340\" y1=\"126\" x2=\"340\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"347\" y1=\"126\" x2=\"347\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"354\" y1=\"126\" x2=\"354\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"361\" y1=\"126\" x2=\"361\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"368\" y1=\"126\" x2=\"368\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"375\" y1=\"126\" x2=\"375\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"382\" y1=\"126\" x2=\"382\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"389\" y1=\"126\" x2=\"389\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"396\" y1=\"126\" x2=\"396\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"403\" y1=\"126\" x2=\"403\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"410\" y1=\"126\" x2=\"410\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"417\" y1=\"126\" x2=\"417\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"424\" y1=\"126\" x2=\"424\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"431\" y1=\"126\" x2=\"431\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"438\" y1=\"126\" x2=\"438\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"445\" y1=\"126\" x2=\"445\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"452\" y1=\"126\" x2=\"452\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"459\" y1=\"126\" x2=\"459\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"466\" y1=\"126\" x2=\"466\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"473\" y1=\"126\" x2=\"473\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"480\" y1=\"126\" x2=\"480\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"487\" y1=\"126\" x2=\"487\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"494\" y1=\"126\" x2=\"494\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"501\" y1=\"126\" x2=\"501\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"508\" y1=\"126\" x2=\"508\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"515\" y1=\"126\" x2=\"515\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"522\" y1=\"126\" x2=\"522\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"529\" y1=\"126\" x2=\"529\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"536\" y1=\"126\" x2=\"536\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"543\" y1=\"126\" x2=\"543\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"550\" y1=\"126\" x2=\"550\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><path d=\"M60,126 L118,126 L118,236 L100,250 L60,250 Z\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><path d=\"M98,92 L118,92 L118,30 L104,40 Z\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><rect x=\"180\" y=\"84\" width=\"150\" height=\"56\" rx=\"4\" fill=\"#94a3b8\" stroke=\"#475569\"/><line x1=\"200\" y1=\"140\" x2=\"200\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"209\" y1=\"140\" x2=\"209\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"218\" y1=\"140\" x2=\"218\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"227\" y1=\"140\" x2=\"227\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"236\" y1=\"140\" x2=\"236\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"245\" y1=\"140\" x2=\"245\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"254\" y1=\"140\" x2=\"254\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"263\" y1=\"140\" x2=\"263\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"272\" y1=\"140\" x2=\"272\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"281\" y1=\"140\" x2=\"281\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"290\" y1=\"140\" x2=\"290\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><path d=\"M180,140 L238,140 L238,250 L198,250 L180,236 Z\" fill=\"#94a3b8\" stroke=\"#475569\"/><path d=\"M180,84 L198,84 L194,40 L180,30 Z\" fill=\"#94a3b8\" stroke=\"#475569\"/><rect x=\"276\" y=\"66\" width=\"20\" height=\"18\" fill=\"#64748b\"/><circle cx=\"286\" cy=\"62\" r=\"11\" fill=\"#64748b\" stroke=\"#475569\"/><rect x=\"560\" y=\"106\" width=\"50\" height=\"6\" fill=\"#94a3b8\" stroke=\"#475569\"/><circle cx=\"150\" cy=\"205\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"150\" y=\"210\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"137\" y1=\"205\" x2=\"120\" y2=\"205\" stroke=\"#fbbf24\"/><line x1=\"163\" y1=\"205\" x2=\"180\" y2=\"205\" stroke=\"#fbbf24\"/><circle cx=\"150\" cy=\"30\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"150\" y=\"35\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"137\" y1=\"32\" x2=\"116\" y2=\"40\" stroke=\"#fbbf24\"/><line x1=\"163\" y1=\"32\" x2=\"184\" y2=\"40\" stroke=\"#fbbf24\"/><circle cx=\"450\" cy=\"60\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"450\" y=\"65\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"450\" y1=\"73\" x2=\"450\" y2=\"104\" stroke=\"#fbbf24\"/><circle cx=\"290\" cy=\"175\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"290\" y=\"180\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><line x1=\"282\" y1=\"163\" x2=\"262\" y2=\"138\" stroke=\"#fbbf24\"/><circle cx=\"340\" cy=\"40\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"340\" y=\"45\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><line x1=\"327\" y1=\"45\" x2=\"298\" y2=\"58\" stroke=\"#fbbf24\"/><circle cx=\"585\" cy=\"150\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"585\" y=\"155\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text><line x1=\"585\" y1=\"137\" x2=\"585\" y2=\"114\" stroke=\"#fbbf24\"/></svg><p class=\"caption\">Die Nummern sind die Aufgabe unten.</p></div>\n<p>Auf der <strong>Schiene</strong> ist die <strong>Hauptskala</strong> in mm. Auf dem beweglichen <strong>Schieber</strong> ist der <strong>Nonius</strong>. Mit dem Messschieber misst du:</p>\n<ul>\n<li><strong>Außenmaße</strong> mit den großen Messschenkeln unten, z. B. Wellen, Plattendicken.</li>\n<li><strong>Innenmaße</strong> mit den Messschneiden oben, z. B. Bohrungen, Nuten.</li>\n<li><strong>Tiefen</strong> mit der Tiefenmessstange, z. B. Sacklöcher.</li>\n</ul>\n\n<h3>Richtig messen</h3>\n<ol>\n<li>Messflächen und Werkstück sauber machen.</li>\n<li>Schieber öffnen, Werkstück zwischen die Messschenkel bringen. Möglichst weit hinein, damit nichts kippt.</li>\n<li>Beweglichen Schenkel mit <strong>leichter, gleichmäßiger Kraft</strong> anlegen.</li>\n<li>Mit der Feststellschraube festklemmen.</li>\n<li>Ablesen: immer <strong>senkrecht</strong> auf die Skala schauen.</li>\n</ol>\n\n<h3>Ablesen mit dem 1/10-Nonius</h3>\n<ol>\n<li><strong>Volle Millimeter:</strong> Schau, wo der <strong>Nullstrich des Nonius</strong> steht. Lies den Strich der Hauptskala <strong>links</strong> davon ab.</li>\n<li><strong>Nachkommastelle:</strong> Suche den Noniusstrich, der <strong>genau</strong> auf einen Strich der Hauptskala trifft. Seine Nummer sind die Zehntel-Millimeter.</li>\n</ol>\n<p>Die Zahlen auf der Hauptskala sind <strong>Zentimeter</strong>: 2 heißt 20 mm.</p>\n<div class=\"sketch\" style=\"overflow-x:auto;\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Beispiel: 1/10-Nonius</h4><svg viewBox=\"0 0 652 175\" style=\"max-width:none; min-width:652px\" role=\"img\" aria-label=\"Beispiel Messschieber\"><rect x=\"0\" y=\"12\" width=\"652\" height=\"68\" fill=\"#cbd5e1\"/><line x1=\"20\" y1=\"80\" x2=\"20\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"56\" y1=\"80\" x2=\"56\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"92\" y1=\"80\" x2=\"92\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"92\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"128\" y1=\"80\" x2=\"128\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"164\" y1=\"80\" x2=\"164\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"200\" y1=\"80\" x2=\"200\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"236\" y1=\"80\" x2=\"236\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"272\" y1=\"80\" x2=\"272\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"308\" y1=\"80\" x2=\"308\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"344\" y1=\"80\" x2=\"344\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"380\" y1=\"80\" x2=\"380\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"416\" y1=\"80\" x2=\"416\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"452\" y1=\"80\" x2=\"452\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"452\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"488\" y1=\"80\" x2=\"488\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"524\" y1=\"80\" x2=\"524\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"560\" y1=\"80\" x2=\"560\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"596\" y1=\"80\" x2=\"596\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"632\" y1=\"80\" x2=\"632\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><rect x=\"124.4\" y=\"80\" width=\"432.0\" height=\"72\" fill=\"#94a3b8\" stroke=\"#475569\"/><line x1=\"178.40\" y1=\"80\" x2=\"178.40\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"178.40\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"210.80\" y1=\"80\" x2=\"210.80\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"243.20\" y1=\"80\" x2=\"243.20\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"275.60\" y1=\"80\" x2=\"275.60\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"308.00\" y1=\"80\" x2=\"308.00\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"340.40\" y1=\"80\" x2=\"340.40\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"340.40\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><line x1=\"372.80\" y1=\"80\" x2=\"372.80\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"405.20\" y1=\"80\" x2=\"405.20\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"437.60\" y1=\"80\" x2=\"437.60\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"470.00\" y1=\"80\" x2=\"470.00\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"502.40\" y1=\"80\" x2=\"502.40\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"502.40\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">10</text><line x1=\"308.00\" y1=\"45\" x2=\"308.00\" y2=\"150\" stroke=\"#16a34a\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><line x1=\"178.40\" y1=\"40\" x2=\"178.40\" y2=\"152\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"8\" y=\"170\" fill=\"#94a3b8\" font-size=\"13\" font-family=\"Segoe UI, Arial\">rot: Nullstrich des Nonius · grün: Striche treffen sich</text></svg><p class=\"caption\">Nullstrich hinter 12 mm. Der 4. Noniusstrich trifft: 12 mm + 0,4 mm = 12,4 mm.</p></div>\n"
+  },
+  "4": {
+    "title": "Modul 4: Der 1/20-Nonius",
+    "content": "\n<h3>Noch genauer</h3>\n<p>Die meisten Messschieber haben einen <strong>1/20-Nonius</strong>. Damit liest du auf <strong>0,05 mm</strong> genau ab.</p>\n<div class=\"table-wrap\"><table><tr><th>Nonius</th><th>Ablesegenauigkeit</th></tr><tr><td>1/10</td><td>0,1 mm</td></tr><tr><td>1/20</td><td>0,05 mm</td></tr><tr><td>1/50</td><td>0,02 mm</td></tr></table></div>\n\n<h3>So liest du ab</h3>\n<ol>\n<li><strong>Volle Millimeter</strong> wie beim 1/10-Nonius: links vom Nullstrich.</li>\n<li>Suche den Noniusstrich, der <strong>genau</strong> trifft.</li>\n<li>Die <strong>Zahlen</strong> am Nonius sind Zehntel-Millimeter: 3 heißt 0,3 mm.</li>\n<li>Trifft ein Strich <strong>zwischen</strong> zwei Zahlen, kommen <strong>0,05 mm</strong> dazu. Zwischen 3 und 4 heißt also 0,35 mm.</li>\n</ol>\n<div class=\"sketch\" style=\"overflow-x:auto;\"><h4 style=\"color:#38bdf8; margin-bottom:10px;\">Beispiel: 1/20-Nonius</h4><svg viewBox=\"0 0 964 175\" style=\"max-width:none; min-width:964px\" role=\"img\" aria-label=\"Beispiel Messschieber\"><rect x=\"0\" y=\"12\" width=\"964\" height=\"68\" fill=\"#cbd5e1\"/><line x1=\"20\" y1=\"80\" x2=\"20\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"42\" y1=\"80\" x2=\"42\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"64\" y1=\"80\" x2=\"64\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"86\" y1=\"80\" x2=\"86\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"108\" y1=\"80\" x2=\"108\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"130\" y1=\"80\" x2=\"130\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"152\" y1=\"80\" x2=\"152\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"174\" y1=\"80\" x2=\"174\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"196\" y1=\"80\" x2=\"196\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"218\" y1=\"80\" x2=\"218\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"218\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"240\" y1=\"80\" x2=\"240\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"262\" y1=\"80\" x2=\"262\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"284\" y1=\"80\" x2=\"284\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"306\" y1=\"80\" x2=\"306\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"328\" y1=\"80\" x2=\"328\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"350\" y1=\"80\" x2=\"350\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"372\" y1=\"80\" x2=\"372\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"394\" y1=\"80\" x2=\"394\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"416\" y1=\"80\" x2=\"416\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"438\" y1=\"80\" x2=\"438\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"438\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><line x1=\"460\" y1=\"80\" x2=\"460\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"482\" y1=\"80\" x2=\"482\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"504\" y1=\"80\" x2=\"504\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"526\" y1=\"80\" x2=\"526\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"548\" y1=\"80\" x2=\"548\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"570\" y1=\"80\" x2=\"570\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"592\" y1=\"80\" x2=\"592\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"614\" y1=\"80\" x2=\"614\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"636\" y1=\"80\" x2=\"636\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"658\" y1=\"80\" x2=\"658\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"658\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><line x1=\"680\" y1=\"80\" x2=\"680\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"702\" y1=\"80\" x2=\"702\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"724\" y1=\"80\" x2=\"724\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"746\" y1=\"80\" x2=\"746\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"768\" y1=\"80\" x2=\"768\" y2=\"60\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"790\" y1=\"80\" x2=\"790\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"812\" y1=\"80\" x2=\"812\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"834\" y1=\"80\" x2=\"834\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"856\" y1=\"80\" x2=\"856\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"878\" y1=\"80\" x2=\"878\" y2=\"50\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"878\" y=\"38\" fill=\"#0f172a\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text><line x1=\"900\" y1=\"80\" x2=\"900\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"922\" y1=\"80\" x2=\"922\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"944\" y1=\"80\" x2=\"944\" y2=\"68\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><rect x=\"38.70000000000003\" y=\"80\" width=\"924.0\" height=\"72\" fill=\"#94a3b8\" stroke=\"#475569\"/><line x1=\"71.70\" y1=\"80\" x2=\"71.70\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"71.70\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"114.60\" y1=\"80\" x2=\"114.60\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"157.50\" y1=\"80\" x2=\"157.50\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"157.50\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"200.40\" y1=\"80\" x2=\"200.40\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"243.30\" y1=\"80\" x2=\"243.30\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"243.30\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"286.20\" y1=\"80\" x2=\"286.20\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"329.10\" y1=\"80\" x2=\"329.10\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"329.10\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"372.00\" y1=\"80\" x2=\"372.00\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"414.90\" y1=\"80\" x2=\"414.90\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"414.90\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><line x1=\"457.80\" y1=\"80\" x2=\"457.80\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"500.70\" y1=\"80\" x2=\"500.70\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"500.70\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><line x1=\"543.60\" y1=\"80\" x2=\"543.60\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"586.50\" y1=\"80\" x2=\"586.50\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"586.50\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text><line x1=\"629.40\" y1=\"80\" x2=\"629.40\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"672.30\" y1=\"80\" x2=\"672.30\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"672.30\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">7</text><line x1=\"715.20\" y1=\"80\" x2=\"715.20\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"758.10\" y1=\"80\" x2=\"758.10\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"758.10\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">8</text><line x1=\"801.00\" y1=\"80\" x2=\"801.00\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"843.90\" y1=\"80\" x2=\"843.90\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"843.90\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">9</text><line x1=\"886.80\" y1=\"80\" x2=\"886.80\" y2=\"94\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><line x1=\"929.70\" y1=\"80\" x2=\"929.70\" y2=\"104\" stroke=\"#0f172a\" stroke-width=\"1.6\"/><text x=\"929.70\" y=\"124\" fill=\"#0f172a\" font-size=\"15\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">10</text><line x1=\"372.00\" y1=\"45\" x2=\"372.00\" y2=\"150\" stroke=\"#16a34a\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><line x1=\"71.70\" y1=\"40\" x2=\"71.70\" y2=\"152\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"8\" y=\"170\" fill=\"#94a3b8\" font-size=\"13\" font-family=\"Segoe UI, Arial\">rot: Nullstrich des Nonius · grün: Striche treffen sich</text></svg><p class=\"caption\">Nullstrich hinter 23 mm. Der 7. Strich trifft (zwischen 3 und 4): 23 mm + 0,35 mm = 23,35 mm.</p></div>\n<div class=\"info-box\"><h4>💡 Rechentrick</h4><p>Zähle die Striche: Jeder Strich ist 0,05 mm. Der 7. Strich: 7 · 0,05 mm = 0,35 mm.</p></div>\n"
+  },
+  "5": {
+    "title": "Modul 5: Messfehler",
+    "content": "\n<h3>Kein Messwert ist ganz genau</h3>\n<p>Jede Messung hat kleine Abweichungen. Man unterscheidet zwei Arten:</p>\n<div class=\"table-wrap\"><table><tr><th></th><th>Systematische Messabweichung</th><th>Zufällige Messabweichung</th></tr><tr><td>Wie?</td><td>immer gleich groß, immer in dieselbe Richtung</td><td>mal so, mal so, nicht vorhersehbar</td></tr><tr><td>Beispiele</td><td>Werkstück zu warm, Messflächen abgenutzt, immer gleich falsche Messkraft, ungenaue Skala</td><td>Schmutz oder Grat, Kippfehler, schräger Blick (Parallaxe), schwankende Messkraft, unsicheres Ansetzen</td></tr><tr><td>Was tun?</td><td>Ursache finden. Bekannte Abweichungen kann man herausrechnen.</td><td>sorgfältig arbeiten, mehrmals messen</td></tr></table></div>\n\n<h3>Temperatur</h3>\n<p>Werkstück und Messgerät sollen <strong>20 °C</strong> haben. Das ist die <strong>Bezugstemperatur</strong>. Metall dehnt sich bei Wärme aus. Ein warmes Werkstück misst du also <strong>zu groß</strong>. Ein kaltes Werkstück misst du <strong>zu klein</strong>. Auch die Handwärme kann ein Messgerät erwärmen.</p>\n\n<h3>Parallaxenfehler</h3>\n<p>Schaust du <strong>schräg</strong> auf eine Skala, liest du einen falschen Strich ab. Darum immer <strong>senkrecht</strong> auf die Skala schauen.</p>\n<div class=\"sketch\"><svg viewBox=\"0 0 540 250\" role=\"img\" aria-label=\"Blick senkrecht und schräg auf eine Skala\"><rect x=\"60\" y=\"190\" width=\"420\" height=\"30\" fill=\"#cbd5e1\"/><line x1=\"80\" y1=\"190\" x2=\"80\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"100\" y1=\"190\" x2=\"100\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"120\" y1=\"190\" x2=\"120\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"140\" y1=\"190\" x2=\"140\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"160\" y1=\"190\" x2=\"160\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"180\" y1=\"190\" x2=\"180\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"200\" y1=\"190\" x2=\"200\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"220\" y1=\"190\" x2=\"220\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"240\" y1=\"190\" x2=\"240\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"260\" y1=\"190\" x2=\"260\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"280\" y1=\"190\" x2=\"280\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"300\" y1=\"190\" x2=\"300\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"320\" y1=\"190\" x2=\"320\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"340\" y1=\"190\" x2=\"340\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"360\" y1=\"190\" x2=\"360\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"380\" y1=\"190\" x2=\"380\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"400\" y1=\"190\" x2=\"400\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"420\" y1=\"190\" x2=\"420\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"440\" y1=\"190\" x2=\"440\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"460\" y1=\"190\" x2=\"460\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"250\" y1=\"190\" x2=\"250\" y2=\"150\" stroke=\"#f87171\" stroke-width=\"3\"/><text x=\"262\" y=\"160\" fill=\"#f87171\" font-size=\"13\" font-family=\"Segoe UI, Arial\">Zeiger</text><text x=\"250\" y=\"45\" fill=\"#4ade80\" font-size=\"26\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">👁</text><line x1=\"250\" y1=\"55\" x2=\"250\" y2=\"185\" stroke=\"#4ade80\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"262\" y=\"100\" fill=\"#4ade80\" font-size=\"14\" font-family=\"Segoe UI, Arial\">richtig: senkrecht</text><text x=\"80\" y=\"45\" fill=\"#f87171\" font-size=\"26\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">👁</text><line x1=\"90\" y1=\"55\" x2=\"290\" y2=\"182\" stroke=\"#f87171\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"40\" y=\"100\" fill=\"#f87171\" font-size=\"14\" font-family=\"Segoe UI, Arial\">falsch: schräg</text><circle cx=\"290\" cy=\"182\" r=\"5\" fill=\"none\" stroke=\"#f87171\" stroke-width=\"2\"/><text x=\"300\" y=\"242\" fill=\"#94a3b8\" font-size=\"13\" font-family=\"Segoe UI, Arial\">Schräger Blick: falscher Strich</text></svg></div>\n\n<h3>Kippfehler und Messkraft</h3>\n<p>Setzt du den Messschieber <strong>schief</strong> an, misst du zu viel. Das ist der <strong>Kippfehler</strong>. Schiebe das Werkstück weit zwischen die Schenkel. Drückst du <strong>zu fest</strong>, biegen sich Werkstück oder Messgerät ein wenig. Darum mit leichter, gleichmäßiger Kraft messen.</p>\n"
+  },
+  "6": {
+    "title": "Modul 6: Ist das Maß in Ordnung?",
+    "content": "\n<h3>Messen allein reicht nicht</h3>\n<p>Super, du hast das Profi-Modul freigeschaltet! Nach dem Messen vergleichst du das <strong>Istmaß</strong> mit der Toleranz aus der Zeichnung.</p>\n<div class=\"formula\">\nHöchstmaß G<sub>o</sub> = Nennmaß N + oberes Abmaß<br>\nMindestmaß G<sub>u</sub> = Nennmaß N + unteres Abmaß<br>\nToleranz T = Höchstmaß − Mindestmaß\n</div>\n<p>Abmaße sind die <strong>Abweichungen</strong> vom Nennmaß, z. B. +0,2. Grenzmaße sind die <strong>Maße selbst</strong>, z. B. 30,2 mm.</p>\n<div class=\"formula\">i.O. (in Ordnung): Mindestmaß ≤ Istmaß ≤ Höchstmaß</div>\n<p>Genau auf dem Grenzmaß ist auch in Ordnung. Sonst: <strong>n.i.O.</strong> (nicht in Ordnung).</p>\n<div class=\"info-box\"><h4>💡 Tipp</h4><p>Steht nur ein Abmaß da, z. B. 4 +0,1, ist das andere Abmaß 0. Mehr dazu im Thema „Toleranzen“.</p></div>\n"
+  },
+  "7": {
+    "title": "Modul 7: Die Goldene Regel der Messtechnik",
+    "content": "\n<h3>Welches Messgerät nehme ich?</h3>\n<p>Bei einer großen Toleranz reicht ein einfaches Messmittel. Bei einer engen Toleranz brauchst du ein sehr genaues. Dabei hilft die <strong>Goldene Regel der Messtechnik</strong>:</p>\n<div class=\"info-box\"><h4>🏆 Goldene Regel</h4><p>Die Messunsicherheit des Messgeräts soll höchstens <strong>1/10 der Toleranz</strong> sein. Im äußersten Fall <strong>1/5 der Toleranz</strong>.</p></div>\n<ul>\n<li><strong>1/10</strong>: für dokumentierte Messungen in der Qualitätssicherung.</li>\n<li><strong>1/5</strong>: reicht für Messungen in der Fertigung.</li>\n</ul>\n\n<h3>So gehst du vor</h3>\n<ol>\n<li>Toleranz T berechnen: oberes Abmaß − unteres Abmaß.</li>\n<li>T durch 5 teilen (in der Fertigung).</li>\n<li>Ein Messmittel wählen, dessen Ablesegenauigkeit <strong>gleich oder kleiner</strong> ist.</li>\n</ol>\n<div class=\"table-wrap\"><table><tr><th>Messmittel</th><th>Ablesegenauigkeit</th></tr><tr><td>Stahlmaßstab</td><td>0,5 mm</td></tr><tr><td>Messschieber 1/10-Nonius</td><td>0,1 mm</td></tr><tr><td>Messschieber 1/20-Nonius</td><td>0,05 mm</td></tr><tr><td>Messschieber 1/50-Nonius</td><td>0,02 mm</td></tr><tr><td>Bügelmessschraube</td><td>0,01 mm</td></tr></table></div>\n\n<h3>Beispiel: 250 ±0,25</h3>\n<p>T = +0,25 mm − (−0,25 mm) = 0,5 mm. 1/5 von 0,5 mm = 0,1 mm. Ein großer Messschieber mit 1/10-Nonius (0,1 mm) reicht gerade.</p>\n<div class=\"info-box\"><h4>⚠️ Kein passendes Messmittel?</h4><p>Dann muss ein <strong>Eignungsnachweis</strong> zeigen, dass das Messgerät trotzdem geeignet ist, z. B. eine Messsystemanalyse.</p></div>\n"
+  }
+};
+
+const SVG_UEBERSICHT = "<svg viewBox=\"0 0 600 250\" role=\"img\" aria-label=\"Übersicht der Prüfarten mit vier Nummern\"><line x1=\"300\" y1=\"40\" x2=\"150\" y2=\"80\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"300\" y1=\"40\" x2=\"450\" y2=\"80\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"450\" y1=\"115\" x2=\"360\" y2=\"160\" stroke=\"#64748b\" stroke-width=\"2\"/><line x1=\"450\" y1=\"115\" x2=\"540\" y2=\"160\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"230.0\" y=\"8.0\" width=\"140\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/><text x=\"300\" y=\"30\" fill=\"#f8fafc\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Prüfen</text><rect x=\"65.0\" y=\"80.0\" width=\"170\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"98\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"90\" y=\"103\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><text x=\"160\" y=\"103\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">mit den Sinnen</text><text x=\"150\" y=\"136\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">sehen, fühlen, hören, riechen</text><rect x=\"365.0\" y=\"80.0\" width=\"170\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"390\" cy=\"98\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"390\" y=\"103\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><text x=\"460\" y=\"103\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">mit Prüfmitteln</text><rect x=\"290.0\" y=\"160.0\" width=\"140\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"360\" cy=\"178\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"360\" y=\"183\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><text x=\"360\" y=\"214\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Ergebnis: gut oder Ausschuss</text><rect x=\"485.0\" y=\"160.0\" width=\"110\" height=\"36\" rx=\"8\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"2\"/><circle cx=\"540\" cy=\"178\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"540\" y=\"183\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><text x=\"530\" y=\"232\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Ergebnis: Zahlenwert</text></svg>";
+const SVG_MESSSCHIEBER = "<svg viewBox=\"0 0 620 270\" role=\"img\" aria-label=\"Messschieber mit sechs Nummern\"><rect x=\"60\" y=\"92\" width=\"500\" height=\"34\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><line x1=\"270\" y1=\"126\" x2=\"270\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"277\" y1=\"126\" x2=\"277\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"284\" y1=\"126\" x2=\"284\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"291\" y1=\"126\" x2=\"291\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"298\" y1=\"126\" x2=\"298\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"305\" y1=\"126\" x2=\"305\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"312\" y1=\"126\" x2=\"312\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"319\" y1=\"126\" x2=\"319\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"326\" y1=\"126\" x2=\"326\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"333\" y1=\"126\" x2=\"333\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"340\" y1=\"126\" x2=\"340\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"347\" y1=\"126\" x2=\"347\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"354\" y1=\"126\" x2=\"354\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"361\" y1=\"126\" x2=\"361\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"368\" y1=\"126\" x2=\"368\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"375\" y1=\"126\" x2=\"375\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"382\" y1=\"126\" x2=\"382\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"389\" y1=\"126\" x2=\"389\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"396\" y1=\"126\" x2=\"396\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"403\" y1=\"126\" x2=\"403\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"410\" y1=\"126\" x2=\"410\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"417\" y1=\"126\" x2=\"417\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"424\" y1=\"126\" x2=\"424\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"431\" y1=\"126\" x2=\"431\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"438\" y1=\"126\" x2=\"438\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"445\" y1=\"126\" x2=\"445\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"452\" y1=\"126\" x2=\"452\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"459\" y1=\"126\" x2=\"459\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"466\" y1=\"126\" x2=\"466\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"473\" y1=\"126\" x2=\"473\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"480\" y1=\"126\" x2=\"480\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"487\" y1=\"126\" x2=\"487\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"494\" y1=\"126\" x2=\"494\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"501\" y1=\"126\" x2=\"501\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"508\" y1=\"126\" x2=\"508\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"515\" y1=\"126\" x2=\"515\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"522\" y1=\"126\" x2=\"522\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"529\" y1=\"126\" x2=\"529\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"536\" y1=\"126\" x2=\"536\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"543\" y1=\"126\" x2=\"543\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"550\" y1=\"126\" x2=\"550\" y2=\"117\" stroke=\"#0f172a\" stroke-width=\"1\"/><path d=\"M60,126 L118,126 L118,236 L100,250 L60,250 Z\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><path d=\"M98,92 L118,92 L118,30 L104,40 Z\" fill=\"#cbd5e1\" stroke=\"#64748b\"/><rect x=\"180\" y=\"84\" width=\"150\" height=\"56\" rx=\"4\" fill=\"#94a3b8\" stroke=\"#475569\"/><line x1=\"200\" y1=\"140\" x2=\"200\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"209\" y1=\"140\" x2=\"209\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"218\" y1=\"140\" x2=\"218\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"227\" y1=\"140\" x2=\"227\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"236\" y1=\"140\" x2=\"236\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"245\" y1=\"140\" x2=\"245\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"254\" y1=\"140\" x2=\"254\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"263\" y1=\"140\" x2=\"263\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"272\" y1=\"140\" x2=\"272\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"281\" y1=\"140\" x2=\"281\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><line x1=\"290\" y1=\"140\" x2=\"290\" y2=\"130\" stroke=\"#0f172a\" stroke-width=\"1\"/><path d=\"M180,140 L238,140 L238,250 L198,250 L180,236 Z\" fill=\"#94a3b8\" stroke=\"#475569\"/><path d=\"M180,84 L198,84 L194,40 L180,30 Z\" fill=\"#94a3b8\" stroke=\"#475569\"/><rect x=\"276\" y=\"66\" width=\"20\" height=\"18\" fill=\"#64748b\"/><circle cx=\"286\" cy=\"62\" r=\"11\" fill=\"#64748b\" stroke=\"#475569\"/><rect x=\"560\" y=\"106\" width=\"50\" height=\"6\" fill=\"#94a3b8\" stroke=\"#475569\"/><circle cx=\"150\" cy=\"205\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"150\" y=\"210\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"137\" y1=\"205\" x2=\"120\" y2=\"205\" stroke=\"#fbbf24\"/><line x1=\"163\" y1=\"205\" x2=\"180\" y2=\"205\" stroke=\"#fbbf24\"/><circle cx=\"150\" cy=\"30\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"150\" y=\"35\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"137\" y1=\"32\" x2=\"116\" y2=\"40\" stroke=\"#fbbf24\"/><line x1=\"163\" y1=\"32\" x2=\"184\" y2=\"40\" stroke=\"#fbbf24\"/><circle cx=\"450\" cy=\"60\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"450\" y=\"65\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"450\" y1=\"73\" x2=\"450\" y2=\"104\" stroke=\"#fbbf24\"/><circle cx=\"290\" cy=\"175\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"290\" y=\"180\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><line x1=\"282\" y1=\"163\" x2=\"262\" y2=\"138\" stroke=\"#fbbf24\"/><circle cx=\"340\" cy=\"40\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"340\" y=\"45\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><line x1=\"327\" y1=\"45\" x2=\"298\" y2=\"58\" stroke=\"#fbbf24\"/><circle cx=\"585\" cy=\"150\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"585\" y=\"155\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text><line x1=\"585\" y1=\"137\" x2=\"585\" y2=\"114\" stroke=\"#fbbf24\"/></svg>";
+const SVG_PARALLAXE = "<svg viewBox=\"0 0 540 250\" role=\"img\" aria-label=\"Blick senkrecht und schräg auf eine Skala\"><rect x=\"60\" y=\"190\" width=\"420\" height=\"30\" fill=\"#cbd5e1\"/><line x1=\"80\" y1=\"190\" x2=\"80\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"100\" y1=\"190\" x2=\"100\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"120\" y1=\"190\" x2=\"120\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"140\" y1=\"190\" x2=\"140\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"160\" y1=\"190\" x2=\"160\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"180\" y1=\"190\" x2=\"180\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"200\" y1=\"190\" x2=\"200\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"220\" y1=\"190\" x2=\"220\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"240\" y1=\"190\" x2=\"240\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"260\" y1=\"190\" x2=\"260\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"280\" y1=\"190\" x2=\"280\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"300\" y1=\"190\" x2=\"300\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"320\" y1=\"190\" x2=\"320\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"340\" y1=\"190\" x2=\"340\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"360\" y1=\"190\" x2=\"360\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"380\" y1=\"190\" x2=\"380\" y2=\"168\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"400\" y1=\"190\" x2=\"400\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"420\" y1=\"190\" x2=\"420\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"440\" y1=\"190\" x2=\"440\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"460\" y1=\"190\" x2=\"460\" y2=\"176\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"250\" y1=\"190\" x2=\"250\" y2=\"150\" stroke=\"#f87171\" stroke-width=\"3\"/><text x=\"262\" y=\"160\" fill=\"#f87171\" font-size=\"13\" font-family=\"Segoe UI, Arial\">Zeiger</text><text x=\"250\" y=\"45\" fill=\"#4ade80\" font-size=\"26\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">👁</text><line x1=\"250\" y1=\"55\" x2=\"250\" y2=\"185\" stroke=\"#4ade80\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"262\" y=\"100\" fill=\"#4ade80\" font-size=\"14\" font-family=\"Segoe UI, Arial\">richtig: senkrecht</text><text x=\"80\" y=\"45\" fill=\"#f87171\" font-size=\"26\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">👁</text><line x1=\"90\" y1=\"55\" x2=\"290\" y2=\"182\" stroke=\"#f87171\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><text x=\"40\" y=\"100\" fill=\"#f87171\" font-size=\"14\" font-family=\"Segoe UI, Arial\">falsch: schräg</text><circle cx=\"290\" cy=\"182\" r=\"5\" fill=\"none\" stroke=\"#f87171\" stroke-width=\"2\"/><text x=\"300\" y=\"242\" fill=\"#94a3b8\" font-size=\"13\" font-family=\"Segoe UI, Arial\">Schräger Blick: falscher Strich</text></svg>";
+
+// =====================================================================
+// Aufgaben für das Modul "Messen und Prüfen"
+// Längen intern als ganze Zahlen in µm. Hilfsfunktionen aus engine.js (rnd, rint, pickN, mm, mmS).
+// =====================================================================
+
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Messen und Prüfen' };
+// Module 1–5 sind Grundlagen, 6 und 7 Profi-Module
+const BASIC_MODULES = [1, 2, 3, 4, 5];
+
+const UNLOCK_TEXT = {
+    6: 'Messwerte mit der Toleranz vergleichen: in Ordnung oder nicht?',
+    7: 'Die Goldene Regel: Welches Messmittel ist genau genug?'
+};
+
+// ---------- Messschieber mit Nonius (Zufall) ----------
+// v = Messwert in µm, teil = 10 (1/10-Nonius, 0,1 mm) oder 20 (1/20-Nonius, 0,05 mm)
+function noniusSVG(v, teil) {
+    const P = teil === 10 ? 36 : 22;                       // Pixel pro mm
+    const d = teil === 10 ? 0.9 : 1.95;                    // Abstand der Noniusstriche in mm
+    const nStr = teil;                                     // Anzahl Teilungen
+    const vm = v / 1000;
+    const a = Math.max(0, Math.floor(vm) - (teil === 10 ? 4 : 2));
+    const span = teil === 10 ? 17 : 42;
+    const X = x => 20 + (x - a) * P;
+    const W = 40 + span * P;
+    let s = '<svg viewBox="0 0 ' + W + ' 175" style="max-width:none; min-width:' + W + 'px" role="img" aria-label="Hauptskala und Nonius eines Messschiebers">';
+    // Schiene mit Hauptskala
+    s += '<rect x="0" y="12" width="' + W + '" height="68" fill="#cbd5e1"/>';
+    for (let k = a; k <= a + span; k++) {
+        const h = k % 10 === 0 ? 30 : (k % 5 === 0 ? 20 : 12);
+        s += '<line x1="' + X(k) + '" y1="80" x2="' + X(k) + '" y2="' + (80 - h) + '" stroke="#0f172a" stroke-width="1.6"/>';
+        if (k % 10 === 0) s += '<text x="' + X(k) + '" y="38" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle" font-family="Segoe UI, Arial">' + (k / 10) + '</text>';
+    }
+    // Schieber mit Nonius
+    const x0 = X(vm) - 1.5 * P, x1 = X(vm + nStr * d) + 1.5 * P;
+    s += '<rect x="' + x0 + '" y="80" width="' + (x1 - x0) + '" height="72" fill="#94a3b8" stroke="#475569"/>';
+    for (let i = 0; i <= nStr; i++) {
+        const x = X(vm + i * d);
+        const lang = teil === 10 ? (i % 5 === 0) : (i % 2 === 0);
+        s += '<line x1="' + x + '" y1="80" x2="' + x + '" y2="' + (lang ? 104 : 94) + '" stroke="#0f172a" stroke-width="1.6"/>';
+        const lab = teil === 10 ? (i % 5 === 0 ? String(i) : '') : (i % 2 === 0 ? String(i / 2) : '');
+        if (lab) s += '<text x="' + x + '" y="124" fill="#0f172a" font-size="15" text-anchor="middle" font-family="Segoe UI, Arial">' + lab + '</text>';
+    }
+    s += '<text x="' + (x1 - 8) + '" y="145" fill="#1e293b" font-size="13" text-anchor="end" font-family="Segoe UI, Arial">' + (teil === 10 ? '1/10 mm' : '1/20 mm') + '</text>';
+    s += '<text x="8" y="170" fill="#94a3b8" font-size="13" font-family="Segoe UI, Arial">Hauptskala oben (Zahlen = cm), Nonius unten</text>';
+    return s + '</svg>';
+}
+function noniusTask(teil) {
+    const v = teil === 10 ? rint(40, 1300) * 100 : rint(80, 2600) * 50;
+    const voll = Math.floor(v / 1000);
+    const rest = v - voll * 1000;
+    const k = rest / (teil === 10 ? 100 : 50);             // Nummer des passenden Noniusstrichs
+    return {
+        type: 'num', newLabel: 'Neuer Messwert', svg: noniusSVG(v, teil),
+        q: 'Lies den Messschieber ab (' + (teil === 10 ? '1/10-Nonius' : '1/20-Nonius') + ').',
+        note: 'Schau genau hin: Nur ein Noniusstrich trifft exakt. Tipp: Mit Strg und + (am Handy mit zwei Fingern) vergrößern. Auf dem Handy kannst du die Skizze seitlich wischen.',
+        fields: [
+            { label: 'volle Millimeter (Nullstrich des Nonius)', unit: 'mm', ans: voll * 1000,
+              errors: [{ v: (voll + 1) * 1000, msg: 'Nimm den Strich der Hauptskala links vom Nullstrich, nicht rechts davon.' }] },
+            { label: 'Messwert', unit: 'mm', ans: v,
+              errors: [{ v: voll * 1000 + k * 100, msg: 'Beim 1/20-Nonius ist jeder Strich nur 0,05 mm. Lies die Zahl am Nonius ab: 3 bedeutet 0,3 mm.' }] }
+        ],
+        hint: 'Volle mm: Wo steht der Nullstrich des Nonius auf der Hauptskala? Dann: Welcher Noniusstrich trifft genau einen Strich der Hauptskala?' +
+              (teil === 20 ? ' Die Zahlen am Nonius sind Zehntel-mm, jeder Strich dazwischen 0,05 mm.' : ''),
+        explanation: 'Der Nullstrich steht hinter <strong>' + voll + ' mm</strong>. ' +
+            (rest === 0 ? 'Der Nullstrich trifft genau einen Strich: kein Rest. ' :
+             'Der ' + k + '. Noniusstrich trifft einen Strich der Hauptskala: + ' + mm(rest, teil === 10 ? 1 : 2) + ' mm. ') +
+            'Messwert: <strong>' + mm(v, teil === 10 ? 1 : 2) + ' mm</strong>.'
+    };
+}
+
+// ---------- Messen und Toleranz (Zufall) ----------
+function tolMass() {
+    const k = rnd(['sym', 'sym', 'p0', 'm0']);
+    const N = rnd([8, 12, 16, 20, 25, 30, 36, 40, 45, 56, 60, 80]) * 1000;
+    const a = rnd([50, 100, 150, 200, 300]);
+    let es, ei, txt;
+    if (k === 'sym') { es = a; ei = -a; txt = (N / 1000) + ' ±' + mm(a); }
+    else if (k === 'p0') { es = a; ei = 0; txt = (N / 1000) + ' +' + mm(a); }
+    else { es = 0; ei = -a; txt = (N / 1000) + ' ' + mm(-a); }
+    const Go = N + es, Gu = N + ei, T = es - ei;
+    const lage = rnd(['in', 'in', 'drueber', 'drunter', 'grenze']);
+    let I;
+    if (lage === 'in') I = Gu + rint(1, T / 50 - 1) * 50;
+    else if (lage === 'drueber') I = Go + rnd([50, 100, 150]);
+    else if (lage === 'drunter') I = Gu - rnd([50, 100, 150]);
+    else I = rnd([Go, Gu]);
+    return { N, es, ei, txt, Go, Gu, T, I, ok: I >= Gu && I <= Go };
+}
+
+// ---------- Goldene Regel: Messmittel ----------
+const MESSMITTEL = [
+    { name: 'Stahlmaßstab (0,5 mm)', g: 500 },
+    { name: 'Messschieber mit 1/10-Nonius (0,1 mm)', g: 100 },
+    { name: 'Messschieber mit 1/20-Nonius (0,05 mm)', g: 50 },
+    { name: 'Messschieber mit 1/50-Nonius (0,02 mm)', g: 20 },
+    { name: 'Bügelmessschraube (0,01 mm)', g: 10 }
+];
+
+// =====================================================================
+const TASKS = {
+// ---------------------------------------------------------------- Modul 1
+1: [
+    {
+        type: 'match', shuffle: false, svg: SVG_UEBERSICHT,
+        q: 'Die Übersicht zeigt die Arten des Prüfens. Welcher Begriff gehört zu welcher Nummer?',
+        options: ['Subjektives Prüfen', 'Objektives Prüfen', 'Lehren', 'Messen'],
+        items: [
+            { left: 'Nummer 1', answer: 'Subjektives Prüfen' },
+            { left: 'Nummer 2', answer: 'Objektives Prüfen' },
+            { left: 'Nummer 3', answer: 'Lehren' },
+            { left: 'Nummer 4', answer: 'Messen' }
+        ],
+        hint: 'Mit den Sinnen = subjektiv. Mit Prüfmitteln = objektiv. Zahlenwert = Messen.',
+        explanation: '1 Subjektives Prüfen (Sinne), 2 Objektives Prüfen (Prüfmittel), 3 Lehren (gut oder Ausschuss), 4 Messen (Messwert).'
+    },
+    {
+        type: 'mc',
+        q: 'Was bedeutet <strong>Prüfen</strong>?',
+        options: ['Ein Werkstück nach Zeichnung herstellen.',
+                  'Feststellen, ob ein Gegenstand die geforderten Merkmale hat.',
+                  'Ein Werkstück immer mit dem Messschieber messen.',
+                  'Fehler am Werkstück nacharbeiten.'],
+        correct: 1,
+        hint: 'Prüfen vergleicht das Werkstück mit den Vorgaben.',
+        explanation: 'Prüfen heißt: feststellen, ob der Gegenstand die geforderten Merkmale hat, z. B. Maß, Form oder Oberfläche.'
+    },
+    function () {
+        const all = [
+            { left: 'Sichtprüfung einer Schweißnaht', answer: 'subjektiv' },
+            { left: 'Mit dem Finger über eine Kante fühlen', answer: 'subjektiv' },
+            { left: 'Auf ein ungewöhnliches Motorgeräusch hören', answer: 'subjektiv' },
+            { left: 'Riechen, ob Kühlschmierstoff verdorben ist', answer: 'subjektiv' },
+            { left: 'Durchmesser mit dem Messschieber messen', answer: 'objektiv' },
+            { left: 'Bohrung mit einem Grenzlehrdorn prüfen', answer: 'objektiv' },
+            { left: 'Radius mit einer Radienlehre prüfen', answer: 'objektiv' },
+            { left: 'Länge mit dem Stahlmaßstab messen', answer: 'objektiv' }
+        ];
+        return {
+            type: 'match', q: 'Subjektiv oder objektiv geprüft?', options: ['subjektiv', 'objektiv'], items: pickN(all, 5),
+            hint: 'Nur die Sinne = subjektiv. Ein Prüfmittel (Messgerät oder Lehre) = objektiv.',
+            explanation: 'Sehen, fühlen, hören, riechen: subjektiv. Das Ergebnis hängt vom Prüfer ab. Mit Messgerät oder Lehre: objektiv.'
+        };
+    },
+    {
+        type: 'match',
+        q: 'Messen oder Lehren? Ordne zu.',
+        options: ['Messen', 'Lehren'],
+        items: [
+            { left: 'Das Ergebnis ist ein Zahlenwert, z. B. 24,95 mm.', answer: 'Messen' },
+            { left: 'Das Ergebnis ist „gut“ oder „Ausschuss“.', answer: 'Lehren' },
+            { left: 'Man vergleicht mit einem Messgerät.', answer: 'Messen' },
+            { left: 'Man vergleicht mit einer Lehre.', answer: 'Lehren' }
+        ],
+        hint: 'Beim Lehren bekommst du keine Zahl.',
+        explanation: 'Messen liefert einen Messwert (Zahl). Lehren sagt nur, ob das Teil passt: gut oder Ausschuss.'
+    }
+],
+// ---------------------------------------------------------------- Modul 2
+2: [
+    function () {
+        const all = [
+            { left: 'Radienlehre', answer: 'Formlehre' },
+            { left: 'Haarwinkel', answer: 'Formlehre' },
+            { left: 'Gewindelehre (Gewindekamm)', answer: 'Formlehre' },
+            { left: 'Satz Parallelendmaße', answer: 'Maßlehre' },
+            { left: 'Grenzrachenlehre', answer: 'Grenzlehre' },
+            { left: 'Grenzlehrdorn', answer: 'Grenzlehre' },
+            { left: 'Stahlmaßstab', answer: 'Maßverkörperung' },
+            { left: 'Messschieber', answer: 'anzeigendes Messgerät' },
+            { left: 'Messuhr', answer: 'anzeigendes Messgerät' },
+            { left: 'Bügelmessschraube', answer: 'anzeigendes Messgerät' }
+        ];
+        const pick = pickN(all, 6);
+        return {
+            type: 'match', newLabel: 'Neue Prüfmittel',
+            q: 'Zu welcher Gruppe gehört das Prüfmittel?',
+            options: ['Formlehre', 'Maßlehre', 'Grenzlehre', 'Maßverkörperung', 'anzeigendes Messgerät'], keepOptionOrder: true,
+            items: pick,
+            hint: 'Formlehren prüfen Formen (Winkel, Radius, Gewinde). Grenzlehren haben eine Gut- und eine Ausschussseite. Ein Messgerät mit Skala oder Anzeige zeigt einen Wert an.',
+            explanation: pick.map(p => p.left + ': ' + p.answer).join('. ') + '.'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Messschieber oder Schieblehre: Welche Bezeichnung ist richtig?',
+        options: ['Schieblehre, weil man damit Lehren prüft.',
+                  'Messschieber, weil man damit einen Zahlenwert misst. Eine Lehre liefert keinen Zahlenwert.',
+                  'Beide sind gleich richtig.',
+                  'Schieblehre, weil das Gerät einen Schieber hat.'],
+        correct: 1,
+        hint: 'Was ist das Ergebnis, wenn du mit dem Gerät arbeitest: eine Zahl oder nur gut/Ausschuss?',
+        explanation: 'Mit dem Messschieber liest man einen Messwert ab. Also ist es ein Messgerät und keine Lehre. „Schieblehre“ sagt man oft, ist aber fachlich falsch.'
+    },
+    {
+        type: 'match', shuffle: false,
+        q: 'Du prüfst eine Welle mit der <strong>Grenzrachenlehre</strong>. Die Gutseite hat das Höchstmaß, die Ausschussseite das Mindestmaß. Was ist das Ergebnis?',
+        options: ['gut', 'zu dick: nacharbeiten', 'zu dünn: Ausschuss'], keepOptionOrder: true,
+        items: [
+            { left: 'Gutseite geht drüber, Ausschussseite geht nicht drüber', answer: 'gut' },
+            { left: 'Gutseite geht nicht drüber', answer: 'zu dick: nacharbeiten' },
+            { left: 'Gutseite und Ausschussseite gehen drüber', answer: 'zu dünn: Ausschuss' }
+        ],
+        hint: 'Geht sogar die Ausschussseite (Mindestmaß) drüber, ist die Welle kleiner als das Mindestmaß.',
+        explanation: 'Gut: Die Gutseite geht drüber, die Ausschussseite nicht. Geht die Gutseite nicht drüber, ist die Welle zu dick. Geht auch die Ausschussseite drüber, ist sie zu dünn.'
+    },
+    function () {
+        const all = [
+            { left: 'Formlehren prüft man nach dem Lichtspaltverfahren.', answer: 'richtig' },
+            { left: 'Eine Grenzlehre zeigt das genaue Istmaß an.', answer: 'falsch' },
+            { left: 'Parallelendmaße sind Maßverkörperungen. Man kann sie zu einem Maß zusammensetzen.', answer: 'richtig' },
+            { left: 'Ein Stahlmaßstab ist ein anzeigendes Messgerät.', answer: 'falsch' },
+            { left: 'Mit Grenzlehren prüft man schnell viele gleiche Teile.', answer: 'richtig' },
+            { left: 'Eine Messuhr ist eine Formlehre.', answer: 'falsch' },
+            { left: 'Mit dem Haarwinkel prüft man, ob ein Winkel stimmt.', answer: 'richtig' }
+        ];
+        return {
+            type: 'match', q: 'Richtig oder falsch?', options: ['richtig', 'falsch'], items: pickN(all, 5),
+            hint: 'Lehren liefern keine Zahl. Maßverkörperungen haben feste Striche oder feste Maße, aber keine bewegliche Anzeige.',
+            explanation: 'Grenzlehren sagen nur gut oder Ausschuss. Maßverkörperungen (Maßstab, Endmaße) verkörpern ein Maß. Messuhr und Messschieber zeigen einen Wert an.'
+        };
+    }
+],
+// ---------------------------------------------------------------- Modul 3
+3: [
+    {
+        type: 'match', shuffle: false, svg: SVG_MESSSCHIEBER,
+        q: 'Benenne die Teile des Messschiebers.',
+        options: ['Messschenkel für Außenmessung', 'Messschneiden für Innenmessung', 'Hauptskala', 'Nonius', 'Feststellschraube', 'Tiefenmessstange'],
+        items: [
+            { left: 'Nummer 1', answer: 'Messschenkel für Außenmessung' },
+            { left: 'Nummer 2', answer: 'Messschneiden für Innenmessung' },
+            { left: 'Nummer 3', answer: 'Hauptskala' },
+            { left: 'Nummer 4', answer: 'Nonius' },
+            { left: 'Nummer 5', answer: 'Feststellschraube' },
+            { left: 'Nummer 6', answer: 'Tiefenmessstange' }
+        ],
+        hint: 'Die großen Schenkel unten fassen ein Werkstück von außen. Die kleinen Schneiden oben gehen in eine Bohrung.',
+        explanation: '1 Messschenkel (außen), 2 Messschneiden (innen), 3 Hauptskala auf der Schiene, 4 Nonius auf dem Schieber, 5 Feststellschraube, 6 Tiefenmessstange.'
+    },
+    {
+        type: 'order',
+        q: 'Bringe die Schritte beim Messen eines Außendurchmessers in die richtige Reihenfolge.',
+        steps: [
+            'Messflächen und Werkstück sauber machen.',
+            'Schieber öffnen und das Werkstück zwischen die unteren Messschenkel bringen.',
+            'Den beweglichen Messschenkel mit gleichmäßiger, leichter Kraft an das Werkstück schieben.',
+            'Den Schieber mit der Feststellschraube festklemmen.',
+            'Volle Millimeter am Nullstrich des Nonius ablesen.',
+            'Mit dem Nonius die Nachkommastellen ablesen.'
+        ],
+        hint: 'Erst sauber machen, dann anlegen, dann festklemmen, dann ablesen.',
+        explanation: 'Sauber machen → anlegen → leicht andrücken → festklemmen → volle mm ablesen → Nonius ablesen.'
+    },
+    {
+        type: 'match',
+        q: 'Welchen Teil des Messschiebers nimmst du für die Messaufgabe?',
+        options: ['Messschenkel für Außenmessung', 'Messschneiden für Innenmessung', 'Tiefenmessstange'],
+        items: [
+            { left: 'Durchmesser einer Welle', answer: 'Messschenkel für Außenmessung' },
+            { left: 'Durchmesser einer Bohrung', answer: 'Messschneiden für Innenmessung' },
+            { left: 'Tiefe einer Sacklochbohrung', answer: 'Tiefenmessstange' },
+            { left: 'Breite einer Nut', answer: 'Messschneiden für Innenmessung' },
+            { left: 'Dicke einer Platte', answer: 'Messschenkel für Außenmessung' }
+        ],
+        hint: 'Außen: unten die großen Schenkel. Innen: oben die Schneiden. Tiefe: die Stange am Ende.',
+        explanation: 'Außenmaße (Welle, Platte): Messschenkel. Innenmaße (Bohrung, Nut): Messschneiden. Tiefen: Tiefenmessstange.'
+    },
+    function () { return noniusTask(10); }
+],
+// ---------------------------------------------------------------- Modul 4
+4: [
+    function () { return noniusTask(20); },
+    function () { return noniusTask(20); },
+    {
+        type: 'match',
+        q: 'Wie genau kann man mit dem Nonius ablesen?',
+        options: ['0,1 mm', '0,05 mm', '0,02 mm', '1 mm'],
+        items: [
+            { left: '1/10-Nonius', answer: '0,1 mm' },
+            { left: '1/20-Nonius', answer: '0,05 mm' },
+            { left: '1/50-Nonius', answer: '0,02 mm' }
+        ],
+        hint: 'Teile 1 mm durch die Zahl unter dem Bruchstrich.',
+        explanation: '1/10 mm = 0,1 mm. 1/20 mm = 0,05 mm. 1/50 mm = 0,02 mm.'
+    },
+    function () {
+        const voll = rint(10, 90), k = rint(1, 19);
+        const v = voll * 1000 + k * 50;
+        const zahl = j => (j % 2 === 0 ? ' (Zahl ' + (j / 2) + ' am Nonius)' : '');
+        const richtig = 'der ' + k + '. Strich' + zahl(k);
+        const falsch = [k * 2, Math.round(k / 2), k + 1, k - 1].filter(j => j >= 1 && j <= 20 && j !== k)
+            .map(j => 'der ' + j + '. Strich' + zahl(j)).filter((o, i, a) => a.indexOf(o) === i).slice(0, 3);
+        const opts = shuffle([richtig].concat(falsch));
+        return {
+            type: 'mc', newLabel: 'Neue Aufgabe',
+            q: 'Ein Messschieber mit 1/20-Nonius zeigt <strong>' + mm(v, 2) + ' mm</strong>. Welcher Noniusstrich trifft dann einen Strich der Hauptskala?',
+            options: opts, correct: opts.indexOf(richtig),
+            hint: 'Beim 1/20-Nonius ist jeder Strich 0,05 mm. Wie oft passt 0,05 mm in den Rest hinter dem Komma?',
+            explanation: 'Rest: ' + mm(k * 50, 2) + ' mm. ' + mm(k * 50, 2) + ' : 0,05 = ' + k + '. Also trifft der ' + k + '. Strich.'
+        };
+    }
+],
+// ---------------------------------------------------------------- Modul 5
+5: [
+    function () {
+        const all = [
+            { left: 'Das Werkstück ist noch warm von der Bearbeitung.', answer: 'systematisch' },
+            { left: 'Die Messflächen des Messschiebers sind abgenutzt.', answer: 'systematisch' },
+            { left: 'Man drückt immer gleich zu fest.', answer: 'systematisch' },
+            { left: 'Die Skala des Maßstabs ist ungenau.', answer: 'systematisch' },
+            { left: 'Ein Span klebt am Werkstück.', answer: 'zufällig' },
+            { left: 'Der Messschieber wird schief angesetzt (Kippfehler).', answer: 'zufällig' },
+            { left: 'Man schaut schräg auf die Skala.', answer: 'zufällig' },
+            { left: 'Man drückt mal fester, mal leichter.', answer: 'zufällig' },
+            { left: 'Man misst einmal auf einem Grat, einmal daneben.', answer: 'zufällig' }
+        ];
+        return {
+            type: 'match', newLabel: 'Neue Beispiele', q: 'Systematische oder zufällige Messabweichung?', options: ['systematisch', 'zufällig'], items: pickN(all, 6),
+            hint: 'Systematisch: immer gleich, in dieselbe Richtung. Zufällig: mal so, mal so.',
+            explanation: 'Temperatur, abgenutzte Messflächen, immer gleich falsche Messkraft: systematisch. Schmutz, Kippen, schräger Blick, wechselnde Kraft: zufällig.'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Du misst eine Welle aus Stahl direkt nach dem Drehen. Sie ist noch <strong>warm</strong>. Der Messschieber hat 20 °C. Was passiert?',
+        options: ['Der Messwert ist zu klein, weil die Welle geschrumpft ist.',
+                  'Der Messwert ist zu groß, weil die warme Welle sich ausgedehnt hat.',
+                  'Die Temperatur hat keinen Einfluss.',
+                  'Der Messschieber zeigt gar nichts an.'],
+        correct: 1,
+        hint: 'Metall dehnt sich bei Wärme aus.',
+        explanation: 'Warmer Stahl ist größer. Nach dem Abkühlen ist die Welle kleiner als gemessen. Darum misst man bei der Bezugstemperatur 20 °C.'
+    },
+    {
+        type: 'mc', svg: SVG_PARALLAXE,
+        q: 'Was ist ein <strong>Parallaxenfehler</strong>?',
+        options: ['Ein Fehler, weil das Messgerät warm ist.',
+                  'Ein Ablesefehler, weil man schräg auf die Skala schaut.',
+                  'Ein Fehler, weil die Messflächen schmutzig sind.',
+                  'Ein Fehler, weil man den Messschieber schief ansetzt.'],
+        correct: 1,
+        hint: 'Schau dir die Skizze an: Woher schaut das Auge?',
+        explanation: 'Schaut man schräg auf eine Skala, liest man einen falschen Strich ab. Darum immer senkrecht auf die Skala schauen.'
+    },
+    {
+        type: 'match',
+        q: 'Was hilft gegen den Fehler?',
+        options: ['senkrecht auf die Skala schauen', 'Werkstück abkühlen lassen', 'Werkstück und Messflächen säubern, entgraten', 'Messschieber gerade ansetzen, Schenkel weit aufs Werkstück', 'mit gleichmäßiger, leichter Kraft messen'],
+        items: [
+            { left: 'Parallaxenfehler', answer: 'senkrecht auf die Skala schauen' },
+            { left: 'Werkstück zu warm', answer: 'Werkstück abkühlen lassen' },
+            { left: 'Späne und Grat', answer: 'Werkstück und Messflächen säubern, entgraten' },
+            { left: 'Kippfehler', answer: 'Messschieber gerade ansetzen, Schenkel weit aufs Werkstück' },
+            { left: 'Messkraft schwankt', answer: 'mit gleichmäßiger, leichter Kraft messen' }
+        ],
+        hint: 'Überlege bei jedem Fehler, woher er kommt.',
+        explanation: 'Gegen fast jeden Messfehler hilft sorgfältiges Arbeiten: sauber, gerade, senkrecht ablesen, gleichmäßige Kraft, 20 °C.'
+    }
+],
+// ---------------------------------------------------------------- Modul 6
+6: [
+    {
+        type: 'match', shuffle: false,
+        q: 'Du hast ein Bauteil mit dem Messschieber gemessen. Liegen die Istmaße in der Toleranz?',
+        options: ['i.O.', 'n.i.O.'],
+        items: [
+            { left: '56 ±0,2 &nbsp;→&nbsp; Istmaß 55,75', answer: 'n.i.O.' },
+            { left: '30 ±0,2 &nbsp;→&nbsp; Istmaß 31,1', answer: 'n.i.O.' },
+            { left: '4 +0,1 &nbsp;→&nbsp; Istmaß 4,0', answer: 'i.O.' },
+            { left: '16 ±0,1 &nbsp;→&nbsp; Istmaß 15,9', answer: 'i.O.' },
+            { left: '36 ±0,1 &nbsp;→&nbsp; Istmaß 36,0', answer: 'i.O.' }
+        ].map(x => ({ left: x.left.replace(/&nbsp;/g, ' '), answer: x.answer })),
+        hint: 'Rechne Höchstmaß und Mindestmaß aus. Genau auf dem Grenzmaß ist auch in Ordnung.',
+        explanation: '56 ±0,2: 55,8 … 56,2, Istmaß 55,75 zu klein. 30 ±0,2: 29,8 … 30,2, 31,1 zu groß. 4 +0,1: 4,0 … 4,1, 4,0 ist genau das Mindestmaß. 16 ±0,1: 15,9 … 16,1, genau das Mindestmaß. 36 ±0,1: in Ordnung.'
+    },
+    function () {
+        const t = tolMass();
+        return {
+            type: 'num', newLabel: 'Neues Maß',
+            q: 'Maß in der Zeichnung: <strong>' + t.txt + '</strong>. Du misst <strong>' + mm(t.I, 2) + ' mm</strong>. Berechne die Grenzmaße und entscheide.',
+            fields: [
+                { label: 'Höchstmaß G<sub>o</sub>', unit: 'mm', ans: t.Go, errors: [{ v: t.N - t.es, msg: 'Prüfe das Vorzeichen: Nennmaß + oberes Abmaß.' }] },
+                { label: 'Mindestmaß G<sub>u</sub>', unit: 'mm', ans: t.Gu, errors: [{ v: t.N - t.ei, msg: 'Prüfe das Vorzeichen: Ein Minus macht das Maß kleiner.' }] },
+                { label: 'Toleranz T', unit: 'mm', ans: t.T, positive: true },
+                { label: 'Ergebnis', kind: 'select', options: ['i.O.', 'n.i.O.'], ans: t.ok ? 'i.O.' : 'n.i.O.' }
+            ],
+            hint: 'Höchstmaß = Nennmaß + oberes Abmaß. Mindestmaß = Nennmaß + unteres Abmaß. Steht nur ein Abmaß da, ist das andere 0.',
+            explanation: 'G<sub>o</sub> = ' + mm(t.Go) + ' mm, G<sub>u</sub> = ' + mm(t.Gu) + ' mm, T = ' + mm(t.T) + ' mm. Istmaß ' + mm(t.I, 2) + ' mm → <strong>' +
+                         (t.ok ? 'i.O.' : 'n.i.O. (' + (t.I > t.Go ? 'zu groß' : 'zu klein') + ')') + '</strong>.'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Das untere Abmaß ist immer negativ. Stimmt das?',
+        options: ['Ja, das untere Abmaß hat immer ein Minus.',
+                  'Nein. Es kann auch 0 oder positiv sein, z. B. bei 25 +0,3/+0,1.',
+                  'Ja, sonst wäre es kein Abmaß.',
+                  'Nein, es ist immer 0.'],
+        correct: 1,
+        hint: 'Denk an ein Maß, bei dem beide Abmaße ein Plus haben.',
+        explanation: 'Bei 25 +0,3/+0,1 ist das untere Abmaß +0,1. Mindestmaß 25,1 mm. Auch das Mindestmaß kann also über dem Nennmaß liegen.'
+    },
+    {
+        type: 'match',
+        q: 'Abmaß oder Grenzmaß?',
+        options: ['Abmaß', 'Grenzmaß'],
+        items: [
+            { left: '+0,2 mm (bei 30 ±0,2)', answer: 'Abmaß' },
+            { left: '30,2 mm (bei 30 ±0,2)', answer: 'Grenzmaß' },
+            { left: 'Höchstmaß', answer: 'Grenzmaß' },
+            { left: 'Abweichung vom Nennmaß', answer: 'Abmaß' }
+        ],
+        hint: 'Ein Abmaß ist die Abweichung vom Nennmaß. Ein Grenzmaß ist ein ganzes Maß.',
+        explanation: 'Abmaße (z. B. +0,2) sagen, wie weit man abweichen darf. Grenzmaße (Höchstmaß, Mindestmaß, z. B. 30,2 mm) sind die erlaubten Grenzen selbst.'
+    }
+],
+// ---------------------------------------------------------------- Modul 7
+7: [
+    {
+        type: 'mc',
+        q: 'Was sagt die <strong>Goldene Regel der Messtechnik</strong>?',
+        options: ['Man misst immer mit dem genauesten Messgerät.',
+                  'Die Messgenauigkeit soll höchstens 1/10 der Toleranz sein, im äußersten Fall 1/5.',
+                  'Die Messgenauigkeit soll so groß sein wie die Toleranz.',
+                  'Man misst jedes Maß zehnmal.'],
+        correct: 1,
+        hint: 'Das Messgerät muss deutlich genauer sein als die Toleranz.',
+        explanation: 'Die Unsicherheit des Messgeräts soll höchstens 1/10 der Toleranz sein. In der Fertigung reicht 1/5.'
+    },
+    function () {
+        const T = rnd([50, 100, 200, 250, 400, 500, 600, 1000, 2600]);
+        const a = T / 2;
+        const N = rnd([20, 25, 35, 40, 50, 80, 120, 250]);
+        const g5 = T / 5, g10 = T / 10;
+        const best = MESSMITTEL.filter(m => m.g <= g5)[0];
+        return {
+            type: 'num', newLabel: 'Neues Maß',
+            q: 'Das Maß <strong>' + N + ' ±' + mm(a) + '</strong> soll in der Fertigung gemessen werden. Berechne die Toleranz und die geforderte Messgenauigkeit. Wähle dann das <strong>einfachste</strong> Messmittel, das genau genug ist (1/5-Regel).',
+            fields: [
+                { label: 'Toleranz T', unit: 'mm', ans: T, positive: true, errors: [{ v: a, msg: 'Die Toleranz ist der ganze Bereich: oberes Abmaß − unteres Abmaß.' }] },
+                { label: '1/10 der Toleranz', unit: 'mm', ans: g10 },
+                { label: '1/5 der Toleranz', unit: 'mm', ans: g5 },
+                { label: 'Messmittel', kind: 'select', options: MESSMITTEL.map(m => m.name), ans: best.name }
+            ],
+            hint: 'T = oberes Abmaß − unteres Abmaß. Das Messmittel darf höchstens 1/5 der Toleranz als Ablesegenauigkeit haben. Nimm das gröbste, das noch reicht.',
+            explanation: 'T = ' + mm(T) + ' mm. 1/10 T = ' + mm(g10) + ' mm, 1/5 T = ' + mm(g5) + ' mm. Das einfachste Messmittel mit höchstens ' + mm(g5) + ' mm: <strong>' + best.name + '</strong>.'
+        };
+    },
+    {
+        type: 'num',
+        q: 'Das Längenaußenmaß <strong>35 ±0,1</strong> soll in der Fertigung gemessen werden. Darf man einen Messschieber mit <strong>1/20-Nonius</strong> nehmen?',
+        fields: [
+            { label: 'Toleranz T', unit: 'mm', ans: 200 },
+            { label: '1/5 der Toleranz', unit: 'mm', ans: 40 },
+            { label: 'Ablesegenauigkeit 1/20-Nonius', unit: 'mm', ans: 50 },
+            { label: 'Messschieber 1/20 erlaubt?', kind: 'select', options: ['ja', 'nein'], ans: 'nein' }
+        ],
+        hint: 'Vergleiche 1/5 der Toleranz mit der Ablesegenauigkeit. Das Messgerät muss gleich genau oder genauer sein.',
+        explanation: 'T = 0,2 mm. 1/5 T = 0,04 mm. Der 1/20-Nonius kann nur 0,05 mm. 0,05 mm ist gröber als 0,04 mm. Also: <strong>nein</strong>. Besser: 1/50-Nonius oder Bügelmessschraube.'
+    },
+    {
+        type: 'mc',
+        q: 'Für ein Maß findest du kein Messmittel, das die Goldene Regel erfüllt. Was nun?',
+        options: ['Einfach trotzdem messen. Das passt schon.',
+                  'Man muss mit einem Eignungsnachweis zeigen, dass das Messgerät für die Aufgabe geeignet ist.',
+                  'Das Maß wird nicht geprüft.',
+                  'Die Toleranz in der Zeichnung ändern.'],
+        correct: 1,
+        hint: 'Man muss belegen, dass die Messung trotzdem verlässlich ist.',
+        explanation: 'Dann braucht man einen Eignungsnachweis, z. B. eine Messsystemanalyse. Sie zeigt, ob das Messgerät die Aufgabe trotzdem sicher erfüllt.'
+    }
+]
+};
+
+// =====================================================================
+// Aufgaben-Engine für die Lernmodule (Aufbau wie die C#-Vorlage)
+// Aufgabentypen: mc (Auswahl), num (Zahlen eingeben, auch mit Auswahlfeldern; tol = Spielraum),
+//                match (Zuordnen), order (Reihenfolge)
+// Eine Aufgabe ist ein Objekt oder eine Funktion, die ein Objekt liefert.
+// Funktionen erzeugen bei jedem Öffnen neue Zahlen ("Neue Zahlen"-Knopf).
+// Längen werden intern als ganze Zahlen in µm gespeichert (keine Rundungsfehler).
+// Der Fortschritt wird im Browser gespeichert (localStorage) und nach einem Neuladen
+// wiederhergestellt. Eigener Speicherplatz pro Datei, also pro Thema und Variante.
+// =====================================================================
+
+// Grundlagen-Module: Standard 1–4. Ein Thema kann in tasks.js BASIC_MODULES setzen (z. B. [1, 2, 3, 4, 5]).
+const BASIC = (typeof BASIC_MODULES !== 'undefined') ? BASIC_MODULES : [1, 2, 3, 4];
+let completedModules = new Set();
+let basicQuizPassed = false;
+let current = {};
+let openNum = null;      // gerade geöffnetes Modul (oder null = Übersicht)
+
+// Lernnachweis (nur wenn ein Thema in tasks.js LERNNACHWEIS setzt, z. B. { thema: 'Toleranzen' }):
+// Name, Ergebnis beim ersten Versuch und Zeitstempel. Alles bleibt nur im Browser, nichts wird verschickt.
+const NACHWEIS = (typeof LERNNACHWEIS !== 'undefined') ? LERNNACHWEIS : null;
+let studentName = '';
+let startedAt = null;    // Zeitpunkt der Namenseingabe
+let fails = {};          // fails[modul][aufgabe] = true, wenn einmal falsch beantwortet (bleibt auch bei "Neue Zahlen")
+let stats = {};          // stats[modul] = { ok, total, at } beim ersten Abschluss
+let answered = false;    // schon eine Aufgabe beantwortet? Dann ist der Name fest.
+
+// ---------- Hilfsfunktionen ----------
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function pickN(arr, n) { return shuffle(arr).slice(0, n); }
+
+// µm -> "24,9" (mm). dec = Nachkommastellen, sonst so wenig wie nötig (mind. 1)
+function mm(um, dec) {
+    if (dec === undefined) {
+        const a = Math.abs(um);
+        dec = (a % 100 === 0) ? 1 : (a % 10 === 0) ? 2 : 3;
+    }
+    return (um < 0 ? '−' : '') + (Math.abs(um) / 1000).toFixed(dec).replace('.', ',');
+}
+// mit Vorzeichen: +0,2 / −0,1 / 0
+function mmS(um, dec) { return um === 0 ? '0' : (um > 0 ? '+' : '') + mm(um, dec); }
+// µm mit Vorzeichen: +15 / −7 / 0
+function umS(v) { return v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v); }
+function num(n) { return String(n).replace('.', ','); }
+
+function parseNum(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(/(mm|µm|um)$/i, '')
+        .replace(/[−–]/g, '-').replace('±', '').replace(',', '.');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+}
+
+const TYPE_LABEL = {
+    mc: '✅ Auswählen',
+    num: '🔢 Rechnen',
+    match: '🔗 Zuordnen',
+    order: '↕️ Reihenfolge'
+};
+const TYPE_NOTE = {
+    mc: 'Klicke die richtige Antwort an.',
+    num: 'Tippe deine Ergebnisse ein. Komma oder Punkt ist egal.',
+    match: 'Wähle bei jeder Zeile die passende Antwort aus.',
+    order: 'Bringe die Schritte mit ▲ und ▼ in die richtige Reihenfolge.'
+};
+
+// ---------- Aufgabe vorbereiten ----------
+function resolveTask(def) {
+    const generated = (typeof def === 'function');
+    const t = generated ? def() : JSON.parse(JSON.stringify(def));
+    t.regen = generated;
+    if (t.type === 'match') {
+        const items = (t.shuffle === false) ? t.items : shuffle(t.items);
+        // Auswahlliste mischen, damit ihre Reihenfolge nicht die Lösung verrät.
+        // Nicht bei nur 2 Möglichkeiten (z. B. richtig/falsch) oder mit keepOptionOrder: true.
+        let opts = t.options;
+        if (t.keepOptionOrder !== true && opts.length > 2) {
+            const sol = items.map(it => it.answer).join('|');
+            let k = 0;
+            do { opts = shuffle(t.options); k++; }
+            while (k < 20 && opts.slice(0, items.length).join('|') === sol);
+        }
+        t.fields = items.map(it => ({ label: it.left, kind: 'select', options: opts, ans: it.answer, errors: it.errors }));
+    }
+    // typische Fehlerwerte, die zufällig gleich der Lösung sind, entfernen
+    (t.fields || []).forEach(f => { if (f.errors) f.errors = f.errors.filter(e => e.v !== f.ans); });
+    if (t.type === 'order') {
+        let cur;
+        do { cur = shuffle(t.steps.map((s, k) => k)); } while (cur.every((v, k) => v === k));
+        t.cur = cur;
+    }
+    return t;
+}
+
+function qDiv(n, i) { return document.querySelector('.quiz-question[data-module="' + n + '"][data-question="' + i + '"]'); }
+
+// ---------- Darstellung ----------
+function renderTask(n, i) {
+    const t = current[n][i];
+    const id = n + '_' + i;
+    let h = '<div class="quiz-question task-' + t.type + '" data-module="' + n + '" data-question="' + i + '">';
+    h += '<div class="task-head"><span class="task-type">' + TYPE_LABEL[t.type] + '</span>' +
+         (t.book ? '<span class="task-book">📘 Tabellenbuch</span>' : '') + '</div>';
+    h += '<p>' + (i + 1) + '. ' + t.q + '</p>';
+    if (t.svg) h += '<div class="sketch">' + t.svg + '</div>';
+    h += '<div class="task-note">' + (t.note || TYPE_NOTE[t.type]) + '</div>';
+
+    if (t.type === 'mc') {
+        t.options.forEach((opt, j) => {
+            h += '<div class="quiz-option" onclick="answerMC(' + n + ',' + i + ',' + j + ')">' +
+                 '<input type="radio" name="q' + id + '" id="q' + id + '_' + j + '">' +
+                 '<label for="q' + id + '_' + j + '">' + opt + '</label></div>';
+        });
+    } else if (t.type === 'order') {
+        h += '<ol class="order-list">';
+        t.cur.forEach((si, pos) => {
+            h += '<li class="order-item"><span class="order-text">' + t.steps[si] + '</span>' +
+                 '<span class="order-btns">' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',-1)" aria-label="nach oben"' + (pos === 0 ? ' disabled' : '') + '>▲</button>' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',1)" aria-label="nach unten"' + (pos === t.cur.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                 '</span></li>';
+        });
+        h += '</ol>';
+    } else {
+        h += '<div class="fields">';
+        t.fields.forEach((f, k) => {
+            const fid = 'in' + id + '_' + k;
+            h += '<div class="field-row" id="row' + id + '_' + k + '">' +
+                 '<label class="field-label" for="' + fid + '">' + f.label + '</label><div class="field-input">';
+            if (f.kind === 'select') {
+                h += '<select id="' + fid + '"><option value="">– bitte wählen –</option>' +
+                     f.options.map(o => '<option>' + o + '</option>').join('') + '</select>';
+            } else {
+                if (f.prefix) h += '<span class="field-pre">' + f.prefix + '</span>';
+                h += '<input type="text" inputmode="decimal" autocomplete="off" id="' + fid + '"' +
+                     ' onkeydown="if(event.key===\'Enter\')checkTask(' + n + ',' + i + ')">';
+                h += '<span class="field-unit">' + f.unit + '</span>';
+            }
+            h += '</div><div class="field-msg"></div></div>';
+        });
+        h += '</div>';
+    }
+
+    h += '<div class="task-buttons">';
+    if (t.type !== 'mc') h += '<button type="button" class="btn-check" onclick="checkTask(' + n + ',' + i + ')">Prüfen</button>';
+    if (t.regen) h += '<button type="button" class="btn-new" onclick="newTask(' + n + ',' + i + ')">🎲 ' + (t.newLabel || (t.type === 'num' ? 'Neue Zahlen' : 'Neue Aufgabe')) + '</button>';
+    h += '</div>';
+    h += '<div class="quiz-feedback" data-feedback="' + n + '-' + i + '"></div></div>';
+    return h;
+}
+
+function setResult(n, i, ok, extra) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    const fb = qd.querySelector('.quiz-feedback');
+    fb.classList.add('show');
+    fb.classList.toggle('correct', ok);
+    fb.classList.toggle('wrong', !ok);
+    qd.classList.toggle('correct', ok);
+    qd.classList.toggle('wrong', !ok);
+    fb.innerHTML = ok ? '✓ Richtig! ' + t.explanation
+                      : '✗ Noch nicht ganz richtig. ' + (extra || '') + 'Hinweis: ' + t.hint;
+    if (ok) qd.querySelectorAll('input[type=text], select').forEach(el => el.disabled = true);
+}
+
+// ---------- Antworten prüfen ----------
+function noteAttempt(n, i, wrong) {
+    if (restoring) return;
+    answered = true;
+    if (wrong) (fails[n] = fails[n] || [])[i] = true;
+    if (NACHWEIS) updateNameBar();
+}
+
+function answerMC(n, i, j) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    qd.querySelectorAll('input[type="radio"]').forEach((r, k) => { r.checked = (k === j); });
+    t.picked = j;
+    noteAttempt(n, i, j !== t.correct);
+    setResult(n, i, j === t.correct);
+    saveState();
+}
+
+function checkTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    let ok = true, empty = false, wrongEntry = false;
+    t.checked = true;
+
+    if (t.type === 'order') {
+        ok = t.cur.every((v, k) => v === k);
+        noteAttempt(n, i, !ok);
+        qd.querySelectorAll('.order-item').forEach((li, pos) => {
+            li.classList.toggle('ok', t.cur[pos] === pos);
+            li.classList.toggle('bad', t.cur[pos] !== pos);
+        });
+        setResult(n, i, ok);
+        saveState();
+        return;
+    }
+
+    t.fields.forEach((f, k) => {
+        const row = document.getElementById('row' + n + '_' + i + '_' + k);
+        const el = row.querySelector('input, select');
+        const msgEl = row.querySelector('.field-msg');
+        let good = false, msg = '';
+        if (f.kind === 'select') {
+            if (!el.value) { msg = 'Bitte wähle etwas aus.'; empty = true; }
+            else {
+                good = (el.value === f.ans);
+                const e = !good && f.errors && f.errors.find(e => e.v === el.value);
+                if (e) msg = e.msg;
+            }
+        } else {
+            const v = parseNum(el.value);
+            if (el.value.trim() === '') { msg = 'Bitte trage eine Zahl ein.'; empty = true; }
+            else if (isNaN(v)) { msg = 'Das ist keine Zahl. Beispiel: 24,98'; }
+            else {
+                // scale: Stellen der Prüfung (Standard 1000 = drei Nachkommastellen; ans und tol in derselben Stufe)
+                let x = (f.unit === 'µm') ? Math.round(v) : Math.round(v * (f.scale || 1000));
+                if (f.prefix === '±') x = Math.abs(x);
+                // tol: erlaubter Spielraum (gleiche Einheit wie ans), z. B. für Werte aus verschiedenen Tabellenbüchern
+                good = f.tol ? Math.abs(x - f.ans) <= f.tol
+                             : (x === f.ans) && (f.unit !== 'µm' || Math.abs(v - Math.round(v)) < 1e-9);
+                if (!good) {
+                    const e = f.errors && f.errors.find(e => e.v === x);
+                    if (e) msg = e.msg;
+                    else if (f.positive && x === -f.ans) msg = 'Die Toleranz ist immer positiv.';
+                }
+            }
+        }
+        row.classList.toggle('ok', good);
+        row.classList.toggle('bad', !good);
+        msgEl.textContent = msg;
+        if (!good) ok = false;
+        if (!good && el.value.trim() !== '') wrongEntry = true;
+    });
+    noteAttempt(n, i, wrongEntry);
+    setResult(n, i, ok, empty ? 'Es fehlen noch Eingaben. ' : '');
+    saveState();
+}
+
+function moveStep(n, i, pos, dir) {
+    const t = current[n][i];
+    const p2 = pos + dir;
+    if (p2 < 0 || p2 >= t.cur.length) return;
+    [t.cur[pos], t.cur[p2]] = [t.cur[p2], t.cur[pos]];
+    t.checked = false;
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+function newTask(n, i) {
+    current[n][i] = resolveTask(TASKS[n][i]);
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+// ---------- Module öffnen und abschließen ----------
+function openModule(moduleNum) {
+    if (NACHWEIS && !studentName) { askName(); return; }
+    if (moduleNum > BASIC.length && !basicQuizPassed) {
+        alert('🔒 Dieses Modul ist noch gesperrt. Schließe zuerst die Module 1 bis ' + BASIC.length + ' ab!');
+        return;
+    }
+    current = {};
+    current[moduleNum] = TASKS[moduleNum].map(resolveTask);
+    showModule(moduleNum);
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function showModule(moduleNum) {
+    openNum = moduleNum;
+    document.getElementById('module-grid').style.display = 'none';
+    const module = modules[moduleNum];
+
+    let html = '<div class="module-content active">' +
+               '<h2>' + module.title + '</h2>' + module.content +
+               '<div class="quiz-section"><h3>📝 Verständnis-Check</h3>';
+    for (let i = 0; i < current[moduleNum].length; i++) html += renderTask(moduleNum, i);
+    html += '</div>' +
+            '<button class="btn btn-back" onclick="backToOverview()">← Übersicht</button>' +
+            '<button class="btn" onclick="completeModule(' + moduleNum + ')">Modul abschließen →</button>' +
+            '</div>';
+    document.getElementById('module-content-container').innerHTML = html;
+}
+
+function completeModule(moduleNum) {
+    for (let i = 0; i < current[moduleNum].length; i++) {
+        const qd = qDiv(moduleNum, i);
+        if (!qd || !qd.classList.contains('correct')) {
+            alert('Aufgabe ' + (i + 1) + ' ist noch nicht richtig gelöst. Löse zuerst alle Aufgaben. Dann kannst du das Modul abschließen.');
+            qd.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+    }
+    completedModules.add(moduleNum);
+    if (!stats[moduleNum]) {
+        const total = TASKS[moduleNum].length;
+        const bad = (fails[moduleNum] || []).filter(Boolean).length;
+        stats[moduleNum] = { ok: total - bad, total: total, at: Date.now() };
+    }
+    checkUnlocks();
+    updateProgress();
+    saveState();
+    alert('🎉 Modul ' + moduleNum + ' geschafft!');
+    backToOverview();
+}
+
+function backToOverview() {
+    openNum = null;
+    current = {};
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function checkUnlocks(silent) {
+    if (BASIC.every(m => completedModules.has(m)) && !basicQuizPassed) {
+        basicQuizPassed = true;
+        const profi = Object.keys(modules).map(Number).filter(m => m > BASIC.length);
+        if (!silent) alert('🔓 Super! Du hast die Grundlagen geschafft. Die Profi-Module ' +
+                         (profi.length > 1 ? profi.slice(0, -1).join(', ') + ' und ' + profi[profi.length - 1] : profi.join('')) + ' sind jetzt frei!');
+        profi.forEach(m => {
+            const card = document.getElementById('card-' + m);
+            card.classList.remove('locked');
+            card.querySelector('.module-description').textContent = UNLOCK_TEXT[m];
+        });
+    }
+}
+
+function updateProgress() {
+    const total = Object.keys(modules).length;
+    const bar = document.getElementById('progress');
+    bar.style.width = (completedModules.size / total * 100) + '%';
+    bar.textContent = completedModules.size + ' von ' + total + ' Modulen abgeschlossen';
+    completedModules.forEach(m => {
+        const card = document.getElementById('card-' + m);
+        if (card) card.classList.add('completed');
+    });
+    if (completedModules.size === total) document.getElementById('badge').classList.add('show');
+}
+
+// ---------- Fortschritt speichern und wiederherstellen ----------
+// Alles bleibt nur im Browser dieses Geräts. Nichts wird verschickt.
+// Der Schlüssel enthält den Pfad der Datei (Thema + Variante) und einen Fingerabdruck
+// der Aufgaben. Ändern sich Module oder Aufgabenzahl, wird ein alter Stand ignoriert.
+const STORE_KEY = 'lernmodule:' + location.pathname + ':' +
+    Object.keys(TASKS).map(n => n + '.' + TASKS[n].length).join('-') + ':b' + BASIC.length;
+let restoring = false;
+let resetting = false;   // beim Zurücksetzen nichts mehr speichern
+
+function storageGet() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
+}
+function storageSet(v) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); return true; } catch (e) { return false; }
+}
+
+// Eingaben aus den Feldern in die Aufgaben-Objekte übernehmen
+function captureInputs() {
+    if (openNum === null || !current[openNum]) return;
+    current[openNum].forEach((t, i) => {
+        if (!t.fields) return;
+        t.vals = t.fields.map((f, k) => {
+            const el = document.getElementById('in' + openNum + '_' + i + '_' + k);
+            return el ? el.value : '';
+        });
+    });
+}
+
+function saveState() {
+    if (restoring || resetting) return;
+    captureInputs();
+    storageSet({
+        v: 1,
+        done: Array.from(completedModules),
+        open: openNum,
+        tasks: openNum !== null ? current[openNum] : null,
+        y: openNum !== null ? Math.round(window.scrollY) : 0,
+        name: studentName, start: startedAt, fails: fails, stats: stats, answered: answered
+    });
+}
+
+function restoreTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    if (!qd) return;
+    if (t.type === 'mc') {
+        if (typeof t.picked === 'number') answerMC(n, i, t.picked);
+        return;
+    }
+    if (t.vals) t.vals.forEach((val, k) => {
+        const el = document.getElementById('in' + n + '_' + i + '_' + k);
+        if (el) el.value = val;
+    });
+    if (t.checked) checkTask(n, i);
+}
+
+function restoreState() {
+    const st = storageGet();
+    if (!st || st.v !== 1) return false;
+    restoring = true;
+    try {
+        if (typeof st.name === 'string') studentName = st.name;
+        startedAt = st.start || null;
+        fails = st.fails || {};
+        stats = st.stats || {};
+        answered = !!st.answered;
+        (st.done || []).forEach(m => { if (modules[m]) completedModules.add(m); });
+        checkUnlocks(true);
+        updateProgress();
+        const n = st.open;
+        if (n !== null && modules[n] && Array.isArray(st.tasks) && st.tasks.length === TASKS[n].length &&
+            (n <= BASIC.length || basicQuizPassed)) {
+            current = {};
+            current[n] = st.tasks;
+            showModule(n);
+            for (let i = 0; i < st.tasks.length; i++) restoreTask(n, i);
+            window.scrollTo(0, st.y || 0);
+        }
+    } catch (e) {
+        // Gespeicherter Stand passt nicht: neu anfangen
+        completedModules = new Set();
+        basicQuizPassed = false;
+        current = {};
+        backToOverviewSilent();
+    }
+    restoring = false;
+    saveState();
+    return completedModules.size > 0 || openNum !== null;
+}
+
+function backToOverviewSilent() {
+    openNum = null;
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+}
+
+function resetProgress() {
+    if (!confirm('Willst du wirklich von vorne anfangen? Dein ganzer Fortschritt in diesem Lernmodul wird gelöscht' +
+                 (NACHWEIS ? ', auch dein Name und dein Lernnachweis.' : '.'))) return;
+    resetting = true;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.reload();
+}
+
+function showToast(text) {
+    const el = document.createElement('div');
+    el.className = 'save-toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('hide'), 3500);
+    setTimeout(() => el.remove(), 4200);
+}
+
+(function initSaving() {
+    const css = document.createElement('style');
+    css.textContent =
+        '.save-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;' +
+        'margin:-15px 0 25px 0;font-size:15px;color:#94a3b8;}' +
+        '.save-bar button{background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:8px;' +
+        'padding:8px 14px;font-size:15px;cursor:pointer;}' +
+        '.save-bar button:hover{color:#f8fafc;border-color:#94a3b8;}' +
+        '.save-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;width:max-content;' +
+        'background:#1e293b;color:#f8fafc;border:2px solid #10b981;border-radius:10px;padding:14px 20px;' +
+        'font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .6s;max-width:calc(100% - 32px);text-align:center;}' +
+        '.save-toast.hide{opacity:0;}';
+    document.head.appendChild(css);
+
+    // Prüfen, ob der Browser speichern darf
+    let canSave = false;
+    try { localStorage.setItem('lernmodule:test', '1'); localStorage.removeItem('lernmodule:test'); canSave = true; } catch (e) {}
+
+    const bar = document.querySelector('.progress-bar');
+    if (canSave && bar) {
+        const info = document.createElement('div');
+        info.className = 'save-bar';
+        info.innerHTML = '<span>💾 Dein Fortschritt wird auf diesem Gerät gespeichert.</span>' +
+                         '<button type="button" onclick="resetProgress()">↺ Von vorne anfangen</button>';
+        bar.insertAdjacentElement('afterend', info);
+    }
+    if (!canSave) return;
+
+    // Eingaben merken, auch bevor "Prüfen" gedrückt wird
+    let timer = null;
+    document.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(saveState, 400); });
+    document.addEventListener('change', saveState);
+    let sTimer = null;
+    window.addEventListener('scroll', () => {
+        if (openNum === null) return;
+        clearTimeout(sTimer); sTimer = setTimeout(saveState, 500);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+
+    if (restoreState()) showToast('👋 Willkommen zurück! Dein Fortschritt ist wieder da.');
+})();
+
+// ---------- Lernnachweis ----------
+function escHtml(x) {
+    return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtTime(ms, withSec) {
+    const d = new Date(ms);
+    const p = v => String(v).padStart(2, '0');
+    const tage = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    return tage[d.getDay()] + ', ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + (withSec ? ':' + p(d.getSeconds()) : '') + ' Uhr';
+}
+function nameLocked() { return answered || completedModules.size > 0; }
+
+function closeOverlay(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+function askName() {
+    if (document.getElementById('name-overlay')) return;
+    const parts = studentName ? studentName.split(' ') : ['', ''];
+    const ov = document.createElement('div');
+    ov.className = 'ln-overlay';
+    ov.id = 'name-overlay';
+    ov.innerHTML =
+        '<div class="ln-dialog" role="dialog" aria-labelledby="ln-name-h">' +
+        '<h2 id="ln-name-h">👤 Wie heißt du?</h2>' +
+        '<p>Dein Name steht am Ende auf deinem <strong>Lernnachweis</strong>.</p>' +
+        '<p class="ln-small">Der Name bleibt nur auf diesem Gerät. Er wird nicht verschickt. ' +
+        'Nach der ersten Aufgabe kannst du ihn nicht mehr ändern.</p>' +
+        '<label for="ln-vor">Vorname</label><input id="ln-vor" type="text" autocomplete="given-name" maxlength="40" value="' + escHtml(parts[0] || '') + '">' +
+        '<label for="ln-nach">Nachname</label><input id="ln-nach" type="text" autocomplete="family-name" maxlength="40" value="' + escHtml(parts.slice(1).join(' ')) + '">' +
+        '<div class="ln-msg" id="ln-msg"></div>' +
+        '<div class="ln-btns">' +
+        (studentName ? '<button type="button" class="ln-sec" onclick="closeOverlay(\'name-overlay\')">Abbrechen</button>' : '') +
+        '<button type="button" onclick="saveName()">Los geht\'s →</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelectorAll('input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); }));
+    setTimeout(() => document.getElementById('ln-vor').focus(), 50);
+}
+
+function saveName() {
+    const clean = v => v.trim().replace(/\s+/g, ' ');
+    const vor = clean(document.getElementById('ln-vor').value);
+    const nach = clean(document.getElementById('ln-nach').value);
+    const okName = v => /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ][A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ' .-]*[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ.]$/.test(v);
+    const msg = document.getElementById('ln-msg');
+    if (!okName(vor) || !okName(nach)) {
+        msg.textContent = 'Bitte gib deinen Vornamen und deinen Nachnamen ein. Nur Buchstaben.';
+        return;
+    }
+    studentName = vor + ' ' + nach;
+    if (!startedAt) startedAt = Date.now();
+    closeOverlay('name-overlay');
+    updateNameBar();
+    saveState();
+}
+
+function updateNameBar() {
+    const el = document.getElementById('ln-who');
+    if (!el) return;
+    el.innerHTML = studentName ? '👤 <strong>' + escHtml(studentName) + '</strong>' +
+        (nameLocked() ? '' : ' <button type="button" class="ln-link" onclick="askName()">ändern</button>')
+        : '👤 <button type="button" class="ln-link" onclick="askName()">Namen eingeben</button>';
+}
+
+let clockTimer = null;
+function showNachweis() {
+    if (!studentName) { askName(); return; }
+    captureInputs();
+    const nums = Object.keys(modules).map(Number).sort((a, b) => a - b);
+    const total = nums.length;
+    const done = nums.filter(m => completedModules.has(m));
+    let okSum = 0, taskSum = 0;
+    done.forEach(m => { if (stats[m]) { okSum += stats[m].ok; taskSum += stats[m].total; } });
+    const variante = document.title.split('–').pop().trim();
+    const pct = Math.round(done.length / total * 100);
+
+    let rows = '';
+    nums.forEach(m => {
+        const st = stats[m];
+        const isDone = completedModules.has(m);
+        const title = modules[m].title.replace(/^Modul \d+:\s*/, '');
+        rows += '<tr class="' + (isDone ? 'ln-done' : 'ln-open') + '">' +
+            '<td class="ln-nr">' + (isDone ? '✅' : '⬜') + ' ' + m + '</td>' +
+            '<td>' + escHtml(title) + '</td>' +
+            '<td class="ln-res">' + (isDone ? (st ? st.ok + ' / ' + st.total : '–') : '') + '</td>' +
+            '<td class="ln-time">' + (isDone ? (st ? fmtTime(st.at) : 'abgeschlossen') : 'offen') + '</td></tr>';
+    });
+
+    const ov = document.createElement('div');
+    ov.className = 'ln-overlay';
+    ov.id = 'nachweis-overlay';
+    ov.innerHTML =
+        '<div class="ln-wrap">' +
+        '<div class="ln-card' + (done.length === total ? ' ln-all' : '') + '">' +
+        '<div class="ln-head"><span>📄 Lernnachweis</span><span>' + escHtml(NACHWEIS.thema) + ' · ' + escHtml(variante) + '</span></div>' +
+        '<div class="ln-name">' + escHtml(studentName) + '</div>' +
+        '<div class="ln-progress"><div class="ln-progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="ln-big">' + (done.length === total ? '🏅 ' : '') + done.length + ' von ' + total + ' Modulen abgeschlossen</div>' +
+        (taskSum ? '<div class="ln-score">Beim ersten Versuch richtig: <strong>' + okSum + ' von ' + taskSum + ' Aufgaben</strong> (' +
+                   Math.round(okSum / taskSum * 100) + ' %)</div>' : '') +
+        '<table class="ln-table"><thead><tr><th>Modul</th><th></th><th>1. Versuch</th><th>Abgeschlossen</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div class="ln-foot">' +
+        (startedAt ? '<div>Begonnen: ' + fmtTime(startedAt) + '</div>' : '') +
+        '<div>Nachweis erstellt: <strong id="ln-clock">' + fmtTime(Date.now(), true) + '</strong></div></div>' +
+        '</div>' +
+        '<p class="ln-hint">📸 Mach jetzt einen Screenshot von dieser Karte und gib ihn bei deiner Lehrkraft ab.</p>' +
+        '<button type="button" class="ln-close" onclick="closeNachweis()">Schließen</button>' +
+        '</div>';
+    document.body.appendChild(ov);
+    clearInterval(clockTimer);
+    clockTimer = setInterval(() => {
+        const c = document.getElementById('ln-clock');
+        if (c) c.textContent = fmtTime(Date.now(), true); else clearInterval(clockTimer);
+    }, 1000);
+}
+function closeNachweis() { clearInterval(clockTimer); closeOverlay('nachweis-overlay'); updateNameBar(); }
+
+(function initNachweis() {
+    if (!NACHWEIS) return;
+    const css = document.createElement('style');
+    css.textContent =
+        '.ln-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 25px 0;font-size:16px;color:#cbd5e1;}' +
+        '.ln-bar .ln-open-btn{background:#10b981;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:bold;cursor:pointer;}' +
+        '.ln-bar .ln-open-btn:hover{background:#059669;}' +
+        '.ln-link{background:none;border:none;color:#38bdf8;text-decoration:underline;cursor:pointer;font-size:15px;padding:0 4px;}' +
+        '.ln-overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:2000;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;}' +
+        '.ln-dialog{background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:26px;max-width:420px;width:100%;margin-top:6vh;color:#f8fafc;}' +
+        '.ln-dialog h2{margin:0 0 12px 0;font-size:24px;}' +
+        '.ln-dialog p{margin:0 0 10px 0;font-size:17px;line-height:1.5;}' +
+        '.ln-dialog .ln-small{font-size:15px;color:#94a3b8;}' +
+        '.ln-dialog label{display:block;margin:14px 0 4px 0;font-weight:bold;}' +
+        '.ln-dialog input{width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:8px;border:2px solid #475569;background:#0f172a;color:#f8fafc;}' +
+        '.ln-dialog input:focus{outline:none;border-color:#38bdf8;}' +
+        '.ln-msg{color:#f87171;min-height:22px;margin-top:10px;font-size:15px;}' +
+        '.ln-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}' +
+        '.ln-btns button,.ln-close{background:#38bdf8;color:#0f172a;border:none;border-radius:8px;padding:12px 20px;font-size:17px;font-weight:bold;cursor:pointer;}' +
+        '.ln-btns .ln-sec{background:transparent;color:#cbd5e1;border:1px solid #475569;}' +
+        '.ln-wrap{max-width:640px;width:100%;text-align:center;}' +
+        '.ln-card{background:linear-gradient(160deg,#1e3a8a 0%,#0f172a 70%);border:3px solid #38bdf8;border-radius:16px;padding:22px;color:#f8fafc;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.5);}' +
+        '.ln-card.ln-all{border-color:#fbbf24;background:linear-gradient(160deg,#7c2d92 0%,#0f172a 70%);}' +
+        '.ln-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:15px;color:#bae6fd;font-weight:bold;text-transform:uppercase;letter-spacing:.04em;}' +
+        '.ln-name{font-size:34px;font-weight:bold;margin:14px 0 14px 0;line-height:1.15;word-break:break-word;}' +
+        '.ln-progress{height:14px;background:#334155;border-radius:7px;overflow:hidden;}' +
+        '.ln-progress-fill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);}' +
+        '.ln-big{font-size:20px;font-weight:bold;margin:10px 0 4px 0;}' +
+        '.ln-score{font-size:17px;color:#e2e8f0;margin-bottom:6px;}' +
+        '.ln-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;}' +
+        '.ln-table th{text-align:left;color:#94a3b8;font-weight:normal;font-size:13px;padding:4px 6px;border-bottom:1px solid #475569;}' +
+        '.ln-table td{padding:6px;border-bottom:1px solid #334155;vertical-align:top;}' +
+        '.ln-table .ln-nr{white-space:nowrap;}' +
+        '.ln-table .ln-res{white-space:nowrap;text-align:center;}' +
+        '.ln-table .ln-time{font-size:13px;color:#cbd5e1;}' +
+        '.ln-table tr.ln-open td{color:#64748b;}' +
+        '.ln-foot{font-size:14px;color:#cbd5e1;line-height:1.6;}' +
+        '.ln-foot strong{color:#fbbf24;font-size:16px;}' +
+        '.ln-hint{color:#e2e8f0;font-size:17px;margin:16px 0 12px 0;line-height:1.5;}' +
+        '@media (max-width:520px){.ln-name{font-size:26px;}.ln-card{padding:16px;}.ln-table{font-size:13px;}.ln-table td,.ln-table th{padding:4px 3px;}' +
+        '.ln-table th:nth-child(2),.ln-table td:nth-child(2){display:none;}.ln-table .ln-time{font-size:12px;}}';
+    document.head.appendChild(css);
+
+    const bar = document.createElement('div');
+    bar.className = 'ln-bar';
+    bar.innerHTML = '<span id="ln-who"></span>' +
+        '<button type="button" class="ln-open-btn" onclick="showNachweis()">📄 Lernnachweis anzeigen</button>';
+    const anchor = document.querySelector('.save-bar') || document.querySelector('.progress-bar');
+    if (anchor) anchor.insertAdjacentElement('afterend', bar);
+
+    const badge = document.getElementById('badge');
+    if (badge) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ln-open-btn';
+        b.style.cssText = 'margin-top:20px;background:#fff;color:#7c2d92;border:none;border-radius:10px;padding:14px 22px;font-size:18px;font-weight:bold;cursor:pointer;';
+        b.textContent = '📄 Lernnachweis anzeigen';
+        b.onclick = showNachweis;
+        badge.appendChild(b);
+    }
+    updateNameBar();
+    if (!studentName) askName();
+})();
+
+    </script>
+</body>
+</html>
