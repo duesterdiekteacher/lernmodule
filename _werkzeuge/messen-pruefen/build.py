@@ -233,7 +233,7 @@ def nonius_svg(v, teil):
         h = 30 if k % 10 == 0 else (20 if k % 5 == 0 else 12)
         s += f'<line x1="{X(k)}" y1="80" x2="{X(k)}" y2="{80-h}" stroke="#0f172a" stroke-width="1.6"/>'
         if k % 10 == 0:
-            s += f'<text x="{X(k)}" y="38" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle" {F}>{k//10}</text>'
+            s += f'<text x="{X(k)}" y="38" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle" {F}>{k}</text>'
     x0, x1 = X(vm) - 1.5 * P, X(vm + teil * d) + 1.5 * P
     s += f'<rect x="{x0}" y="80" width="{x1-x0}" height="72" fill="#94a3b8" stroke="#475569"/>'
     for i in range(teil + 1):
@@ -376,14 +376,14 @@ M[3] = dict(
 <li><strong>Volle Millimeter:</strong> Schau, wo der <strong>Nullstrich des Nonius</strong> steht. Lies den Strich der Hauptskala <strong>links</strong> davon ab.</li>
 <li><strong>Nachkommastelle:</strong> Suche den Noniusstrich, der <strong>genau</strong> auf einen Strich der Hauptskala trifft. Seine Nummer sind die Zehntel-Millimeter.</li>
 </ol>
-<p>Die Zahlen auf der Hauptskala sind <strong>Zentimeter</strong>: 2 heißt 20 mm.</p>
+<p>Die Zahlen auf der Hauptskala sind <strong>Millimeter</strong>: 20 heißt 20 mm.</p>
 {EX10}
 """,
  short=f"""
 {sketch(SVG_MESSSCHIEBER)}
 <p>Außenmaß: Messschenkel. Innenmaß: Messschneiden. Tiefe: Tiefenmessstange.</p>
 <p><strong>Richtig messen:</strong> sauber machen → anlegen (leicht, gleichmäßig) → festklemmen → senkrecht ablesen.</p>
-<p><strong>Ablesen:</strong> volle mm links vom Nullstrich des Nonius. Dann: Welcher Noniusstrich trifft genau? Seine Nummer = Zehntel-mm. Zahlen auf der Hauptskala = cm.</p>
+<p><strong>Ablesen:</strong> volle mm links vom Nullstrich des Nonius. Dann: Welcher Noniusstrich trifft genau? Seine Nummer = Zehntel-mm. Zahlen auf der Hauptskala = mm.</p>
 {EX10}
 """,
  quiz_content=sketch(SVG_MESSSCHIEBER),

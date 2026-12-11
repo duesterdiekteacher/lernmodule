@@ -740,7 +740,7 @@ function noniusSVG(v, teil) {
     for (let k = a; k <= a + span; k++) {
         const h = k % 10 === 0 ? 30 : (k % 5 === 0 ? 20 : 12);
         s += '<line x1="' + X(k) + '" y1="80" x2="' + X(k) + '" y2="' + (80 - h) + '" stroke="#0f172a" stroke-width="1.6"/>';
-        if (k % 10 === 0) s += '<text x="' + X(k) + '" y="38" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle" font-family="Segoe UI, Arial">' + (k / 10) + '</text>';
+        if (k % 10 === 0) s += '<text x="' + X(k) + '" y="38" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle" font-family="Segoe UI, Arial">' + k + '</text>';
     }
     // Schieber mit Nonius
     const x0 = X(vm) - 1.5 * P, x1 = X(vm + nStr * d) + 1.5 * P;
@@ -753,7 +753,7 @@ function noniusSVG(v, teil) {
         if (lab) s += '<text x="' + x + '" y="124" fill="#0f172a" font-size="15" text-anchor="middle" font-family="Segoe UI, Arial">' + lab + '</text>';
     }
     s += '<text x="' + (x1 - 8) + '" y="145" fill="#1e293b" font-size="13" text-anchor="end" font-family="Segoe UI, Arial">' + (teil === 10 ? '1/10 mm' : '1/20 mm') + '</text>';
-    s += '<text x="8" y="170" fill="#94a3b8" font-size="13" font-family="Segoe UI, Arial">Hauptskala oben (Zahlen = cm), Nonius unten</text>';
+    s += '<text x="8" y="170" fill="#94a3b8" font-size="13" font-family="Segoe UI, Arial">Hauptskala oben (in mm), Nonius unten</text>';
     return s + '</svg>';
 }
 function noniusTask(teil) {
