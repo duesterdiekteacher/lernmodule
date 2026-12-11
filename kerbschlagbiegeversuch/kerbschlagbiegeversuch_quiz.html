@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerbschlagbiegeversuch – Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            color: #38bdf8;
+        }
+        
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+            color: #cbd5e1;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #0ea5e9, #22c55e);
+            height: 30px;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .module-card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+        
+        .module-card:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+        }
+        
+        /* Module 5 und 6 farblich dezent abgesetzt (dunkles Indigo) */
+        .module-card.advanced-card {
+            background: #16122c;
+            border-color: #4c1d95;
+        }
+        
+        .module-card.advanced-card:hover:not(.locked) {
+            border-color: #a855f7;
+            box-shadow: 0 8px 15px rgba(168, 85, 247, 0.2);
+        }
+        
+        .module-card.completed {
+            border-color: #22c55e !important;
+        }
+        
+        .module-card.completed::before {
+            content: "✓";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #22c55e;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .module-card.locked {
+            background: #0f111a;
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        
+        .module-card.locked::before {
+            content: "🔒";
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 20px;
+        }
+        
+        .module-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .module-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+        
+        .module-description {
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .module-content {
+            display: none;
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .module-content.active {
+            display: block;
+        }
+        
+        .module-content h2 {
+            color: #38bdf8;
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+        
+        .module-content h3 {
+            color: #38bdf8;
+            font-size: 24px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .module-content p {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        /* Nebeneinander-Layout für Code und UML */
+        .split-layout {
+            display: table;
+            width: 100%;
+            margin: 20px 0;
+            table-layout: fixed;
+        }
+        
+        .split-cell-code {
+            display: table-cell;
+            width: 55%;
+            vertical-align: top;
+            padding-right: 20px;
+        }
+        
+        .split-cell-diagram {
+            display: table-cell;
+            width: 45%;
+            vertical-align: top;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.4);
+        }
+        
+        @media (max-width: 850px) {
+            .split-layout, .split-cell-code, .split-cell-diagram {
+                display: block;
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+        
+        /* Visual Studio Code Dark Highlighting mit Zeilenumbrüchen */
+        .code-block {
+            background: #1e1e1e;
+            color: #dcdcdc;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border-left: 4px solid #569cd6;
+            overflow-x: auto;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre; /* Behält Zeilenumbrüche zwingend bei */
+        }
+        
+        .code-keyword { color: #569cd6; }
+        .code-type { color: #4ec9b0; }
+        .code-string { color: #d69d85; }
+        .code-comment { color: #57a64a; font-style: italic; }
+        .code-number { color: #b5cea8; }
+        
+        .info-box {
+            background: #0c4a6e;
+            border-left: 5px solid #0ea5e9;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        
+        .info-box h4 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .info-box p {
+            color: #e2e8f0;
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+        
+        /* Farbschema für das Quiz bleibt in allen Modulen identisch */
+        .quiz-section {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            border: 1px solid #334155;
+        }
+        
+        .quiz-section h3 {
+            color: #e2e8f0;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-question {
+            background: #1e293b;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 2px solid #334155;
+        }
+        
+        .quiz-question.correct {
+            border-color: #22c55e;
+            background: #064e3b;
+        }
+        
+        .quiz-question.wrong {
+            border-color: #ef4444;
+            background: #7f1d1d;
+        }
+        
+        .quiz-question p {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #f8fafc;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 5px;
+            background: #334155;
+            transition: background 0.2s, transform 0.1s;
+        }
+        
+        .quiz-option:hover {
+            background: #475569;
+            transform: scale(1.01);
+        }
+        
+        .quiz-option input {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .quiz-option label {
+            cursor: pointer;
+            color: #f1f5f9;
+            width: 100%;
+        }
+        
+        .quiz-feedback {
+            display: none;
+            margin-top: 10px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: #10b981;
+            color: white;
+        }
+        
+        .quiz-feedback.wrong {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+        
+        .btn-back {
+            background: #64748b;
+            margin-right: 10px;
+        }
+        
+        .btn-back:hover {
+            background: #475569;
+        }
+        
+        .badge {
+            display: none;
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.4);
+        }
+        
+        .badge.show {
+            display: block;
+        }
+        
+        .badge h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .badge-icon {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        ul li, ol li {
+            color: #cbd5e1;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #1f2937;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid #374151;
+        }
+        
+        th {
+            background: #111827;
+            color: #38bdf8;
+        }
+        
+        tr:nth-child(even) {
+            background: #283548;
+        }
+        
+        /* UML Design via SVG */
+        .uml-class-box {
+            fill: #1e293b;
+            stroke: #38bdf8;
+            stroke-width: 2;
+        }
+        .uml-text {
+            fill: #f8fafc;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+        }
+        .uml-title {
+            font-weight: bold;
+            fill: #38bdf8;
+        }
+        .uml-line {
+            stroke: #334155;
+            stroke-width: 1.5;
+        }
+        .uml-arrow {
+            stroke: #38bdf8;
+            stroke-width: 2;
+            fill: #0f172a;
+        }
+        .uml-arrow-conflict {
+            stroke: #ef4444;
+            stroke-width: 2;
+            fill: #7f1d1d;
+            stroke-dasharray: 4;
+        }
+    
+        .table-wrap { overflow-x: auto; }
+        .table-wrap table { min-width: 420px; }
+        .sketch {
+            text-align: center;
+            margin: 25px 0;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+        }
+        .sketch svg { width: 100%; max-width: 560px; height: auto; }
+        .sketch .caption { font-size: 14px; color: #94a3b8; margin: 10px 0 0 0; }
+        .book-box {
+            background: #3b2a0a;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        .book-box h4 { color: #fbbf24; margin-bottom: 10px; font-size: 18px; }
+        .book-box p { color: #fde68a; font-size: 16px; margin-bottom: 0; }
+        .formula {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            color: #e2e8f0;
+            font-size: 18px;
+            line-height: 1.9;
+        }
+        .ok { color: #4ade80; font-weight: bold; }
+        .nok { color: #f87171; font-weight: bold; }
+        .header .book-hint {
+            display: inline-block;
+            margin-top: 15px;
+            background: #3b2a0a;
+            border: 1px solid #f59e0b;
+            color: #fde68a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+        .progress-fill { min-width: fit-content; padding: 0 14px; white-space: nowrap; }
+        @media (max-width: 600px) {
+            .sketch { overflow-x: auto; padding: 15px 10px; }
+            .sketch svg { min-width: 500px; }
+            .module-content { padding: 22px 16px; }
+            .header h1 { font-size: 32px; }
+            .module-content h2 { font-size: 26px; }
+        }
+
+        /* ---------- Aufgabentypen ---------- */
+        .task-head { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .task-type, .task-book {
+            font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+            background: #0f172a; border: 1px solid #475569; color: #cbd5e1;
+        }
+        .task-book { border-color: #f59e0b; color: #fde68a; background: #3b2a0a; }
+        .task-note { color: #94a3b8; font-size: 15px; margin: -5px 0 12px 0; }
+        .quiz-question .sketch { margin: 10px 0 15px 0; }
+        .fields { display: flex; flex-direction: column; gap: 10px; }
+        .field-row {
+            display: grid; grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.3fr);
+            gap: 4px 14px; align-items: center;
+            background: #273449; border: 2px solid transparent; border-radius: 8px; padding: 10px 12px;
+        }
+        .field-row.ok { border-color: #22c55e; }
+        .field-row.bad { border-color: #ef4444; }
+        .field-label { color: #f1f5f9; font-size: 17px; }
+        .field-input { display: flex; align-items: center; gap: 8px; }
+        .field-input input, .field-input select {
+            background: #0f172a; color: #f8fafc; border: 2px solid #475569; border-radius: 6px;
+            font-size: 18px; padding: 8px 10px; font-family: inherit;
+        }
+        .field-input input { width: 9em; font-family: 'Consolas', 'Courier New', monospace; }
+        .field-input select { width: 100%; max-width: 320px; font-size: 16px; }
+        .field-input input:focus, .field-input select:focus { outline: none; border-color: #38bdf8; }
+        .field-input input:disabled, .field-input select:disabled { opacity: 0.85; }
+        .field-pre, .field-unit { color: #cbd5e1; font-size: 17px; }
+        .field-msg { grid-column: 1 / -1; color: #fecaca; font-size: 15px; }
+        .field-msg:empty { display: none; }
+        .order-list { list-style: decimal; margin-left: 28px; }
+        .order-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #273449; border: 2px solid transparent; border-radius: 8px;
+            padding: 8px 10px; margin-bottom: 8px; color: #f1f5f9;
+        }
+        .order-item.ok { border-color: #22c55e; }
+        .order-item.bad { border-color: #ef4444; }
+        .order-btns { display: flex; gap: 6px; flex-shrink: 0; }
+        .order-btns button {
+            background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px;
+            width: 38px; height: 34px; font-size: 15px; cursor: pointer;
+        }
+        .order-btns button:hover:not(:disabled) { background: #475569; }
+        .order-btns button:disabled { opacity: 0.3; cursor: default; }
+        .task-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+        .btn-check, .btn-new {
+            border: none; border-radius: 8px; padding: 10px 20px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .btn-check { background: #0ea5e9; color: white; }
+        .btn-check:hover { background: #0284c7; }
+        .btn-new { background: #334155; color: #f1f5f9; border: 1px solid #64748b; }
+        .btn-new:hover { background: #475569; }
+        .quiz-feedback { line-height: 1.6; }
+        @media (max-width: 600px) {
+            .field-row { grid-template-columns: 1fr; }
+            .field-input input { width: 100%; }
+            .quiz-section { padding: 18px 10px; }
+            .quiz-question { padding: 14px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💥 Kerbschlag&shy;biege&shy;versuch 💥</h1>
+            <p>Nur die Fragen. Teste, was du schon kannst.</p>
+            <div class="book-hint">📘 Du brauchst dein Tabellenbuch und einen Taschenrechner.</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 0%;">0 von 6 Modulen abgeschlossen</div>
+        </div>
+
+        <!-- MODULE GRID -->
+        <div class="module-grid" id="module-grid">
+            <div class="module-card" id="card-1" onclick="openModule(1)">
+                <div class="module-icon">💥</div>
+                <div class="module-title">Modul 1: Zäh oder spröde?</div>
+                <div class="module-description">Die Situation im Betrieb. Was prüft der Kerbschlagbiegeversuch?</div>
+            </div>
+
+            <div class="module-card" id="card-2" onclick="openModule(2)">
+                <div class="module-icon">🔨</div>
+                <div class="module-title">Modul 2: Das Pendelschlagwerk</div>
+                <div class="module-description">Aufbau beschriften und den Ablauf des Versuchs ordnen.</div>
+            </div>
+
+            <div class="module-card" id="card-3" onclick="openModule(3)">
+                <div class="module-icon">🏷️</div>
+                <div class="module-title">Modul 3: Probe und Kurzzeichen</div>
+                <div class="module-description">Normalproben mit U- und V-Kerb. Kurzzeichen wie KV₂ = 40 J lesen.</div>
+            </div>
+
+            <div class="module-card" id="card-4" onclick="openModule(4)">
+                <div class="module-icon">❄️</div>
+                <div class="module-title">Modul 4: Kälte macht spröde</div>
+                <div class="module-description">Hochlage, Steilabfall, Tieflage. Was bedeuten JR, J0 und J2?</div>
+            </div>
+
+            <div class="module-card advanced-card locked" id="card-5" onclick="openModule(5)">
+                <div class="module-icon">🧮</div>
+                <div class="module-title">Modul 5: Schlagenergie berechnen</div>
+                <div class="module-description">Gesperrt. Schließe zuerst die Module 1 bis 4 ab.</div>
+            </div>
+
+            <div class="module-card advanced-card locked" id="card-6" onclick="openModule(6)">
+                <div class="module-icon">🔍</div>
+                <div class="module-title">Modul 6: Warum ist die Halterung gebrochen?</div>
+                <div class="module-description">Gesperrt. Danach klärst du den Schadensfall aus Modul 1.</div>
+            </div>
+        </div>
+
+        <!-- MODULE CONTENT SECTIONS -->
+        <div id="module-content-container"></div>
+
+        <!-- BADGE -->
+        <div class="badge" id="badge">
+            <div class="badge-icon">🏅</div>
+            <h2>Herzlichen Glückwunsch!</h2>
+            <p style="font-size: 20px;">Du hast alle Grundlagen- und Profi-Module geschafft.</p>
+            <h2 id="expert-title" style="margin-top: 20px; color: #f8fafc;">KERBSCHLAG-PROFI!</h2>
+        </div>
+    </div>
+
+    <script>
+const modules = {
+  "1": {
+    "title": "Modul 1: Zäh oder spröde?",
+    "content": "\n<div class=\"info-box\">\n<h4>🔧 Die Situation</h4>\n<p>Du bist im ersten Lehrjahr bei der Hofmann Maschinenbau GmbH. An einem kalten Wintermorgen (−15 °C) ist auf dem Hof eine <strong>Halterung aus Stahl</strong> gebrochen. Ein Stapler hat sie nur leicht angestoßen.</p>\n<p>Die Halterung hat sich vorher <strong>kaum verformt</strong>. Die Bruchfläche <strong>glänzt</strong> und sieht <strong>körnig</strong> aus. Laut Werkstoffzeugnis ist sie aus <strong>S235JR</strong>.</p>\n<p>Deine Ausbilderin Frau Schäfer sagt: „Das war ein Sprödbruch. Der Zugversuch hilft hier nicht weiter. Dafür gibt es den Kerbschlagbiegeversuch.“</p>\n</div>\n"
+  },
+  "2": {
+    "title": "Modul 2: Das Pendelschlagwerk",
+    "content": "<div class=\"sketch\"><svg viewBox=\"0 -18 560 398\" role=\"img\" aria-label=\"Pendelschlagwerk mit sechs Nummern\"><path d=\"M470.3,21.3 L476.1,34.7 L480.8,48.6 L484.6,62.8 L487.4,77.1 L489.2,91.7 L490.0,106.3 L489.7,121.0 L488.4,135.6 L486.1,150.1 L482.8,164.4 L478.6,178.4 L473.3,192.1 L467.1,205.3 L460.0,218.2 L452.0,230.5 L443.2,242.2 L433.6,253.2 L423.2,263.6 L412.2,273.2 L400.5,282.0 L388.2,290.0 L375.3,297.1 L362.1,303.3 L348.4,308.6 L334.4,312.8 L320.1,316.1 L305.6,318.4 L291.0,319.7 L276.3,320.0 L261.7,319.2 L247.1,317.4 L232.8,314.6 L218.6,310.8 L204.7,306.1 L191.3,300.3 L178.2,293.7 L165.6,286.1 L153.6,277.7 L142.2,268.5 L131.5,258.5 L121.5,247.8 L112.3,236.4 L103.9,224.4 L96.3,211.8 L89.7,198.7 L83.9,185.3 L79.2,171.4 L75.4,157.2 L72.6,142.9 L70.8,128.3 L70.0,113.7 L70.3,99.0 L71.6,84.4 L73.9,69.9 L77.2,55.6 L81.4,41.6 L86.7,27.9 L92.9,14.7 L100.0,1.8 L108.0,-10.5\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\" stroke-dasharray=\"3 5\"/><polygon points=\"268,110 292,110 305,338 255,338\" fill=\"#334155\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"170\" y=\"338\" width=\"220\" height=\"16\" rx=\"3\" fill=\"#475569\" stroke=\"#94a3b8\"/><path d=\"M 211.1 97.8 A 70 70 0 0 1 292.2 41.1\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"2\"/><line x1=\"229.8\" y1=\"96.5\" x2=\"218.2\" y2=\"93.4\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"232.9\" y1=\"88.0\" x2=\"222.0\" y2=\"83.0\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"237.4\" y1=\"80.2\" x2=\"227.6\" y2=\"73.3\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"243.2\" y1=\"73.2\" x2=\"234.7\" y2=\"64.7\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"250.2\" y1=\"67.4\" x2=\"243.3\" y2=\"57.6\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"258.0\" y1=\"62.9\" x2=\"253.0\" y2=\"52.0\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"266.5\" y1=\"59.8\" x2=\"263.4\" y2=\"48.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"275.5\" y1=\"58.2\" x2=\"274.4\" y2=\"46.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"284.5\" y1=\"58.2\" x2=\"285.6\" y2=\"46.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"237.6\" y2=\"59.4\" stroke=\"#f87171\" stroke-width=\"3\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"470.3\" y2=\"21.3\" stroke=\"#e2e8f0\" stroke-width=\"5\"/><circle cx=\"470.3\" cy=\"21.3\" r=\"22\" fill=\"#f59e0b\" stroke=\"#fde68a\" stroke-width=\"2\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"108.0\" y2=\"230.5\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><circle cx=\"108.0\" cy=\"230.5\" r=\"22\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><circle cx=\"280\" cy=\"110\" r=\"6\" fill=\"#e2e8f0\"/><rect x=\"262\" y=\"326\" width=\"36\" height=\"12\" fill=\"#38bdf8\" stroke=\"#e0f2fe\"/><line x1=\"495.3\" y1=\"21.3\" x2=\"535.0\" y2=\"21.3\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"305.0\" y1=\"320.0\" x2=\"535.0\" y2=\"320.0\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"520.0\" y1=\"25.3\" x2=\"520.0\" y2=\"316.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><polygon points=\"520,21.3 515,31.3 525,31.3\" fill=\"#e2e8f0\"/><polygon points=\"520,320 515,310 525,310\" fill=\"#e2e8f0\"/><line x1=\"83.0\" y1=\"230.5\" x2=\"25.0\" y2=\"230.5\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"255.0\" y1=\"320.0\" x2=\"25.0\" y2=\"320.0\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"40.0\" y1=\"234.5\" x2=\"40.0\" y2=\"316.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><polygon points=\"40,230.5 35,240.5 45,240.5\" fill=\"#e2e8f0\"/><polygon points=\"40,320 35,310 45,310\" fill=\"#e2e8f0\"/><line x1=\"460.3\" y1=\"41.3\" x2=\"430.3\" y2=\"71.3\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"422\" cy=\"79\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"422\" y=\"84\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"220.0\" y1=\"70.0\" x2=\"170.0\" y2=\"35.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"160\" cy=\"28\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"160\" y=\"33\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"254.3\" y1=\"79.4\" x2=\"170.0\" y2=\"105.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"158\" cy=\"108\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"158\" y=\"113\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"298.0\" y1=\"332.0\" x2=\"350.0\" y2=\"360.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"362\" cy=\"362\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"362\" y=\"367\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><circle cx=\"546\" cy=\"171\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"546\" y=\"176\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><circle cx=\"16\" cy=\"275\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"16\" y=\"280\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text></svg></div>"
+  },
+  "3": {
+    "title": "Modul 3: Probe und Kurzzeichen",
+    "content": "<div class=\"sketch\"><svg viewBox=\"0 0 560 270\" role=\"img\" aria-label=\"Kerbschlagprobe mit V-Kerb und Buchstaben a bis d\"><defs><marker id=\"arK\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#e2e8f0\"/></marker></defs><path d=\"M262,20 L298,20 L298,52 L280,72 L262,52 Z\" fill=\"#f59e0b\" stroke=\"#fde68a\"/><text x=\"310\" y=\"45\" fill=\"#fde68a\" font-size=\"14\" font-family=\"Segoe UI, Arial\">Hammer</text><path d=\"M100,80 L460,80 L460,150 L291,150 L280,124 L269,150 L100,150 Z\" fill=\"#64748b\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><polygon points=\"80,150 140,150 140,200 80,200\" fill=\"#334155\" stroke=\"#94a3b8\"/><polygon points=\"420,150 480,150 480,200 420,200\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"110\" y=\"220\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Widerlager</text><text x=\"450\" y=\"220\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Widerlager</text><line x1=\"100\" y1=\"150\" x2=\"100\" y2=\"250\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"460\" y1=\"150\" x2=\"460\" y2=\"250\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"102\" y1=\"244\" x2=\"458\" y2=\"244\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"280\" y=\"238\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">a</text><line x1=\"460\" y1=\"80\" x2=\"525\" y2=\"80\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"460\" y1=\"150\" x2=\"525\" y2=\"150\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"515\" y1=\"82\" x2=\"515\" y2=\"148\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"535\" y=\"121\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" font-family=\"Segoe UI, Arial\">b</text><line x1=\"280\" y1=\"124\" x2=\"370\" y2=\"124\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"360\" y1=\"82\" x2=\"360\" y2=\"122\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"372\" y=\"108\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" font-family=\"Segoe UI, Arial\">c</text><path d=\"M273,141 Q280,145 287,141\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\"/><line x1=\"276\" y1=\"160\" x2=\"240\" y2=\"185\" stroke=\"#fbbf24\"/><text x=\"230\" y=\"195\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">d</text></svg></div><div class=\"table-wrap\"><table><tr><th>Teil des Kurzzeichens</th><th>Bedeutung</th></tr><tr><td>K</td><td>Kerbschlagbiegeversuch</td></tr><tr><td>U oder V</td><td>Kerbform: U-Kerb oder V-Kerb</td></tr><tr><td>tiefgestellte Zahl (2 oder 8)</td><td>Radius der Hammerfinne in mm</td></tr><tr><td>weitere Zahl (z. B. 150)</td><td>Arbeitsvermögen des Hammers in J. <strong>Fehlt sie, sind es 300 J.</strong></td></tr><tr><td>Zahl hinter dem „=“</td><td>verbrauchte Schlagenergie in J</td></tr></table></div>"
+  },
+  "4": {
+    "title": "Modul 4: Kälte macht spröde",
+    "content": "<div class=\"sketch\"><svg viewBox=\"0 0 560 330\" role=\"img\" aria-label=\"Verbrauchte Schlagenergie über der Temperatur mit drei Nummern\"><line x1=\"80.0\" y1=\"280.0\" x2=\"520.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"285.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"80.0\" y1=\"248.8\" x2=\"520.0\" y2=\"248.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"253.8\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">20</text><line x1=\"80.0\" y1=\"217.5\" x2=\"520.0\" y2=\"217.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"222.5\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">40</text><line x1=\"80.0\" y1=\"186.2\" x2=\"520.0\" y2=\"186.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"191.2\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">60</text><line x1=\"80.0\" y1=\"155.0\" x2=\"520.0\" y2=\"155.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"160.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">80</text><line x1=\"80.0\" y1=\"123.8\" x2=\"520.0\" y2=\"123.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"128.8\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">100</text><line x1=\"80.0\" y1=\"92.5\" x2=\"520.0\" y2=\"92.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"97.5\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">120</text><line x1=\"80.0\" y1=\"61.2\" x2=\"520.0\" y2=\"61.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"66.2\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">140</text><line x1=\"80.0\" y1=\"30.0\" x2=\"520.0\" y2=\"30.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"35.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">160</text><line x1=\"80.0\" y1=\"30.0\" x2=\"80.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"80.0\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-80</text><line x1=\"142.9\" y1=\"30.0\" x2=\"142.9\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"142.9\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-60</text><line x1=\"205.7\" y1=\"30.0\" x2=\"205.7\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"205.7\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-40</text><line x1=\"268.6\" y1=\"30.0\" x2=\"268.6\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"268.6\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-20</text><line x1=\"331.4\" y1=\"30.0\" x2=\"331.4\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"331.4\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"394.3\" y1=\"30.0\" x2=\"394.3\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"394.3\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">20</text><line x1=\"457.1\" y1=\"30.0\" x2=\"457.1\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"457.1\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">40</text><line x1=\"520.0\" y1=\"30.0\" x2=\"520.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"520.0\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">60</text><line x1=\"80.0\" y1=\"280.0\" x2=\"525.0\" y2=\"280.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"80.0\" y1=\"280.0\" x2=\"80.0\" y2=\"25.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><path d=\"M80.0,270.5 L86.3,270.5 L92.6,270.5 L98.9,270.5 L105.1,270.4 L111.4,270.4 L117.7,270.3 L124.0,270.2 L130.3,270.1 L136.6,270.0 L142.9,269.9 L149.1,269.7 L155.4,269.5 L161.7,269.2 L168.0,268.8 L174.3,268.4 L180.6,267.8 L186.9,267.1 L193.1,266.3 L199.4,265.2 L205.7,264.0 L212.0,262.4 L218.3,260.4 L224.6,258.0 L230.9,255.2 L237.1,251.7 L243.4,247.5 L249.7,242.6 L256.0,236.9 L262.3,230.2 L268.6,222.6 L274.9,214.2 L281.1,204.9 L287.4,194.9 L293.7,184.5 L300.0,173.8 L306.3,163.0 L312.6,152.6 L318.9,142.6 L325.1,133.3 L331.4,124.9 L337.7,117.3 L344.0,110.6 L350.3,104.9 L356.6,100.0 L362.9,95.8 L369.1,92.3 L375.4,89.5 L381.7,87.1 L388.0,85.1 L394.3,83.5 L400.6,82.3 L406.9,81.2 L413.1,80.4 L419.4,79.7 L425.7,79.1 L432.0,78.7 L438.3,78.3 L444.6,78.0 L450.9,77.8 L457.1,77.6 L463.4,77.5 L469.7,77.4 L476.0,77.3 L482.3,77.2 L488.6,77.1 L494.9,77.1 L501.1,77.0 L507.4,77.0 L513.7,77.0 L520.0,77.0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><circle cx=\"441\" cy=\"46\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"441\" y=\"51\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><circle cx=\"325\" cy=\"132\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"325\" y=\"137\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"318.9\" y1=\"142.5\" x2=\"300.0\" y2=\"170.6\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"143\" cy=\"233\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"143\" y=\"238\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><text x=\"300\" y=\"322\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Prüftemperatur in °C</text><text x=\"22\" y=\"155\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" transform=\"rotate(-90 22 155)\" font-family=\"Segoe UI, Arial\">verbrauchte Schlagenergie in J</text></svg></div>"
+  },
+  "5": {
+    "title": "Modul 5: Schlagenergie berechnen",
+    "content": ""
+  },
+  "6": {
+    "title": "Modul 6: Warum ist die Halterung gebrochen?",
+    "content": "\n<div class=\"info-box\">\n<h4>🔧 Die Situation</h4>\n<p>Du bist im ersten Lehrjahr bei der Hofmann Maschinenbau GmbH. An einem kalten Wintermorgen (−15 °C) ist auf dem Hof eine <strong>Halterung aus Stahl</strong> gebrochen. Ein Stapler hat sie nur leicht angestoßen.</p>\n<p>Die Halterung hat sich vorher <strong>kaum verformt</strong>. Die Bruchfläche <strong>glänzt</strong> und sieht <strong>körnig</strong> aus. Laut Werkstoffzeugnis ist sie aus <strong>S235JR</strong>.</p>\n<p>Deine Ausbilderin Frau Schäfer sagt: „Das war ein Sprödbruch. Der Zugversuch hilft hier nicht weiter. Dafür gibt es den Kerbschlagbiegeversuch.“</p>\n</div>\n"
+  }
+};
+
+const SVG_PENDEL = "<svg viewBox=\"0 -18 560 398\" role=\"img\" aria-label=\"Pendelschlagwerk mit sechs Nummern\"><path d=\"M470.3,21.3 L476.1,34.7 L480.8,48.6 L484.6,62.8 L487.4,77.1 L489.2,91.7 L490.0,106.3 L489.7,121.0 L488.4,135.6 L486.1,150.1 L482.8,164.4 L478.6,178.4 L473.3,192.1 L467.1,205.3 L460.0,218.2 L452.0,230.5 L443.2,242.2 L433.6,253.2 L423.2,263.6 L412.2,273.2 L400.5,282.0 L388.2,290.0 L375.3,297.1 L362.1,303.3 L348.4,308.6 L334.4,312.8 L320.1,316.1 L305.6,318.4 L291.0,319.7 L276.3,320.0 L261.7,319.2 L247.1,317.4 L232.8,314.6 L218.6,310.8 L204.7,306.1 L191.3,300.3 L178.2,293.7 L165.6,286.1 L153.6,277.7 L142.2,268.5 L131.5,258.5 L121.5,247.8 L112.3,236.4 L103.9,224.4 L96.3,211.8 L89.7,198.7 L83.9,185.3 L79.2,171.4 L75.4,157.2 L72.6,142.9 L70.8,128.3 L70.0,113.7 L70.3,99.0 L71.6,84.4 L73.9,69.9 L77.2,55.6 L81.4,41.6 L86.7,27.9 L92.9,14.7 L100.0,1.8 L108.0,-10.5\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\" stroke-dasharray=\"3 5\"/><polygon points=\"268,110 292,110 305,338 255,338\" fill=\"#334155\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/><rect x=\"170\" y=\"338\" width=\"220\" height=\"16\" rx=\"3\" fill=\"#475569\" stroke=\"#94a3b8\"/><path d=\"M 211.1 97.8 A 70 70 0 0 1 292.2 41.1\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"2\"/><line x1=\"229.8\" y1=\"96.5\" x2=\"218.2\" y2=\"93.4\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"232.9\" y1=\"88.0\" x2=\"222.0\" y2=\"83.0\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"237.4\" y1=\"80.2\" x2=\"227.6\" y2=\"73.3\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"243.2\" y1=\"73.2\" x2=\"234.7\" y2=\"64.7\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"250.2\" y1=\"67.4\" x2=\"243.3\" y2=\"57.6\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"258.0\" y1=\"62.9\" x2=\"253.0\" y2=\"52.0\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"266.5\" y1=\"59.8\" x2=\"263.4\" y2=\"48.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"275.5\" y1=\"58.2\" x2=\"274.4\" y2=\"46.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"284.5\" y1=\"58.2\" x2=\"285.6\" y2=\"46.2\" stroke=\"#cbd5e1\" stroke-width=\"1.2\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"237.6\" y2=\"59.4\" stroke=\"#f87171\" stroke-width=\"3\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"470.3\" y2=\"21.3\" stroke=\"#e2e8f0\" stroke-width=\"5\"/><circle cx=\"470.3\" cy=\"21.3\" r=\"22\" fill=\"#f59e0b\" stroke=\"#fde68a\" stroke-width=\"2\"/><line x1=\"280.0\" y1=\"110.0\" x2=\"108.0\" y2=\"230.5\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><circle cx=\"108.0\" cy=\"230.5\" r=\"22\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/><circle cx=\"280\" cy=\"110\" r=\"6\" fill=\"#e2e8f0\"/><rect x=\"262\" y=\"326\" width=\"36\" height=\"12\" fill=\"#38bdf8\" stroke=\"#e0f2fe\"/><line x1=\"495.3\" y1=\"21.3\" x2=\"535.0\" y2=\"21.3\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"305.0\" y1=\"320.0\" x2=\"535.0\" y2=\"320.0\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"520.0\" y1=\"25.3\" x2=\"520.0\" y2=\"316.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><polygon points=\"520,21.3 515,31.3 525,31.3\" fill=\"#e2e8f0\"/><polygon points=\"520,320 515,310 525,310\" fill=\"#e2e8f0\"/><line x1=\"83.0\" y1=\"230.5\" x2=\"25.0\" y2=\"230.5\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"255.0\" y1=\"320.0\" x2=\"25.0\" y2=\"320.0\" stroke=\"#64748b\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><line x1=\"40.0\" y1=\"234.5\" x2=\"40.0\" y2=\"316.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><polygon points=\"40,230.5 35,240.5 45,240.5\" fill=\"#e2e8f0\"/><polygon points=\"40,320 35,310 45,310\" fill=\"#e2e8f0\"/><line x1=\"460.3\" y1=\"41.3\" x2=\"430.3\" y2=\"71.3\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"422\" cy=\"79\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"422\" y=\"84\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><line x1=\"220.0\" y1=\"70.0\" x2=\"170.0\" y2=\"35.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"160\" cy=\"28\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"160\" y=\"33\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"254.3\" y1=\"79.4\" x2=\"170.0\" y2=\"105.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"158\" cy=\"108\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"158\" y=\"113\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><line x1=\"298.0\" y1=\"332.0\" x2=\"350.0\" y2=\"360.0\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"362\" cy=\"362\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"362\" y=\"367\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">4</text><circle cx=\"546\" cy=\"171\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"546\" y=\"176\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">5</text><circle cx=\"16\" cy=\"275\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"16\" y=\"280\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">6</text></svg>";
+const SVG_PROBE = "<svg viewBox=\"0 0 560 270\" role=\"img\" aria-label=\"Kerbschlagprobe mit V-Kerb und Buchstaben a bis d\"><defs><marker id=\"arK\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#e2e8f0\"/></marker></defs><path d=\"M262,20 L298,20 L298,52 L280,72 L262,52 Z\" fill=\"#f59e0b\" stroke=\"#fde68a\"/><text x=\"310\" y=\"45\" fill=\"#fde68a\" font-size=\"14\" font-family=\"Segoe UI, Arial\">Hammer</text><path d=\"M100,80 L460,80 L460,150 L291,150 L280,124 L269,150 L100,150 Z\" fill=\"#64748b\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/><polygon points=\"80,150 140,150 140,200 80,200\" fill=\"#334155\" stroke=\"#94a3b8\"/><polygon points=\"420,150 480,150 480,200 420,200\" fill=\"#334155\" stroke=\"#94a3b8\"/><text x=\"110\" y=\"220\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Widerlager</text><text x=\"450\" y=\"220\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Widerlager</text><line x1=\"100\" y1=\"150\" x2=\"100\" y2=\"250\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"460\" y1=\"150\" x2=\"460\" y2=\"250\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"102\" y1=\"244\" x2=\"458\" y2=\"244\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"280\" y=\"238\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">a</text><line x1=\"460\" y1=\"80\" x2=\"525\" y2=\"80\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"460\" y1=\"150\" x2=\"525\" y2=\"150\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"515\" y1=\"82\" x2=\"515\" y2=\"148\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"535\" y=\"121\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" font-family=\"Segoe UI, Arial\">b</text><line x1=\"280\" y1=\"124\" x2=\"370\" y2=\"124\" stroke=\"#64748b\" stroke-dasharray=\"3 3\"/><line x1=\"360\" y1=\"82\" x2=\"360\" y2=\"122\" stroke=\"#e2e8f0\" stroke-width=\"2\" marker-start=\"url(#arK)\" marker-end=\"url(#arK)\"/><text x=\"372\" y=\"108\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" font-family=\"Segoe UI, Arial\">c</text><path d=\"M273,141 Q280,145 287,141\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2\"/><line x1=\"276\" y1=\"160\" x2=\"240\" y2=\"185\" stroke=\"#fbbf24\"/><text x=\"230\" y=\"195\" fill=\"#fbbf24\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">d</text></svg>";
+const SVG_KURVE = "<svg viewBox=\"0 0 560 330\" role=\"img\" aria-label=\"Verbrauchte Schlagenergie über der Temperatur mit drei Nummern\"><line x1=\"80.0\" y1=\"280.0\" x2=\"520.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"285.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"80.0\" y1=\"248.8\" x2=\"520.0\" y2=\"248.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"253.8\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">20</text><line x1=\"80.0\" y1=\"217.5\" x2=\"520.0\" y2=\"217.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"222.5\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">40</text><line x1=\"80.0\" y1=\"186.2\" x2=\"520.0\" y2=\"186.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"191.2\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">60</text><line x1=\"80.0\" y1=\"155.0\" x2=\"520.0\" y2=\"155.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"160.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">80</text><line x1=\"80.0\" y1=\"123.8\" x2=\"520.0\" y2=\"123.8\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"128.8\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">100</text><line x1=\"80.0\" y1=\"92.5\" x2=\"520.0\" y2=\"92.5\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"97.5\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">120</text><line x1=\"80.0\" y1=\"61.2\" x2=\"520.0\" y2=\"61.2\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"66.2\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">140</text><line x1=\"80.0\" y1=\"30.0\" x2=\"520.0\" y2=\"30.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"72\" y=\"35.0\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"end\" font-family=\"Segoe UI, Arial\">160</text><line x1=\"80.0\" y1=\"30.0\" x2=\"80.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"80.0\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-80</text><line x1=\"142.9\" y1=\"30.0\" x2=\"142.9\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"142.9\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-60</text><line x1=\"205.7\" y1=\"30.0\" x2=\"205.7\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"205.7\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-40</text><line x1=\"268.6\" y1=\"30.0\" x2=\"268.6\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"268.6\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">-20</text><line x1=\"331.4\" y1=\"30.0\" x2=\"331.4\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"331.4\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">0</text><line x1=\"394.3\" y1=\"30.0\" x2=\"394.3\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"394.3\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">20</text><line x1=\"457.1\" y1=\"30.0\" x2=\"457.1\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"457.1\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">40</text><line x1=\"520.0\" y1=\"30.0\" x2=\"520.0\" y2=\"280.0\" stroke=\"#1e293b\" stroke-width=\"1\"/><text x=\"520.0\" y=\"298\" fill=\"#94a3b8\" font-size=\"13\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">60</text><line x1=\"80.0\" y1=\"280.0\" x2=\"525.0\" y2=\"280.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><line x1=\"80.0\" y1=\"280.0\" x2=\"80.0\" y2=\"25.0\" stroke=\"#e2e8f0\" stroke-width=\"2\"/><path d=\"M80.0,270.5 L86.3,270.5 L92.6,270.5 L98.9,270.5 L105.1,270.4 L111.4,270.4 L117.7,270.3 L124.0,270.2 L130.3,270.1 L136.6,270.0 L142.9,269.9 L149.1,269.7 L155.4,269.5 L161.7,269.2 L168.0,268.8 L174.3,268.4 L180.6,267.8 L186.9,267.1 L193.1,266.3 L199.4,265.2 L205.7,264.0 L212.0,262.4 L218.3,260.4 L224.6,258.0 L230.9,255.2 L237.1,251.7 L243.4,247.5 L249.7,242.6 L256.0,236.9 L262.3,230.2 L268.6,222.6 L274.9,214.2 L281.1,204.9 L287.4,194.9 L293.7,184.5 L300.0,173.8 L306.3,163.0 L312.6,152.6 L318.9,142.6 L325.1,133.3 L331.4,124.9 L337.7,117.3 L344.0,110.6 L350.3,104.9 L356.6,100.0 L362.9,95.8 L369.1,92.3 L375.4,89.5 L381.7,87.1 L388.0,85.1 L394.3,83.5 L400.6,82.3 L406.9,81.2 L413.1,80.4 L419.4,79.7 L425.7,79.1 L432.0,78.7 L438.3,78.3 L444.6,78.0 L450.9,77.8 L457.1,77.6 L463.4,77.5 L469.7,77.4 L476.0,77.3 L482.3,77.2 L488.6,77.1 L494.9,77.1 L501.1,77.0 L507.4,77.0 L513.7,77.0 L520.0,77.0\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/><circle cx=\"441\" cy=\"46\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"441\" y=\"51\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">1</text><circle cx=\"325\" cy=\"132\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"325\" y=\"137\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">2</text><line x1=\"318.9\" y1=\"142.5\" x2=\"300.0\" y2=\"170.6\" stroke=\"#fbbf24\" stroke-width=\"1.5\"/><circle cx=\"143\" cy=\"233\" r=\"13\" fill=\"#0f172a\" stroke=\"#fbbf24\" stroke-width=\"2\"/><text x=\"143\" y=\"238\" fill=\"#fbbf24\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">3</text><text x=\"300\" y=\"322\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" font-family=\"Segoe UI, Arial\">Prüftemperatur in °C</text><text x=\"22\" y=\"155\" fill=\"#cbd5e1\" font-size=\"14\" text-anchor=\"middle\" transform=\"rotate(-90 22 155)\" font-family=\"Segoe UI, Arial\">verbrauchte Schlagenergie in J</text></svg>";
+
+// =====================================================================
+// Aufgaben für das Modul "Kerbschlagbiegeversuch"
+// Hilfsfunktionen aus engine.js (rnd, rint, pickN, shuffle).
+// Aus dem Tabellenbuch stehen hier nur einzelne Lösungswerte (Probenmaße, JR/J0/J2).
+// Keine Seitenzahlen nennen: Das Modul soll mit jeder Auflage funktionieren.
+// =====================================================================
+
+// Lernnachweis mit Name, Ergebnis und Zeitstempel (Screenshot für die Lehrkraft)
+const LERNNACHWEIS = { thema: 'Kerbschlagbiegeversuch' };
+
+const UNLOCK_TEXT = {
+    5: 'Aus Fallhöhe und Steighöhe die verbrauchte Schlagenergie berechnen.',
+    6: 'Den Schadensfall klären: Warum ist die Halterung gebrochen?'
+};
+
+// ---------- Zahlen schreiben ----------
+function kom(x, dec) { return x.toFixed(dec).replace('.', ','); }
+function sub(n) { return String(n).replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[c]); }
+
+// ---------- Versuchsreihe S235JR und S235J2 (Modul 6) ----------
+// Kurve: 6 J (Tieflage) ... 130 J (Hochlage). JR erreicht 40 J bei +20 °C, J2 erreicht 40 J bei −20 °C.
+function kvKurve(T, Tm) { return 6 + 124 / (1 + Math.exp(-(T - Tm) / 9)); }
+const TM_JR = 20 + 9 * Math.log(124 / 34 - 1);
+const TM_J2 = -20 + 9 * Math.log(124 / 34 - 1);
+const KV_JR_M15 = Math.round(kvKurve(-15, TM_JR));   // ca. 7 J
+const KV_J2_M15 = Math.round(kvKurve(-15, TM_J2));   // ca. 55 J
+
+const SVG_REIHE = (function () {
+    const X = T => 80 + (T + 60) * (440 / 100), Y = J => 280 - J * (250 / 140);
+    let g = '';
+    for (let J = 0; J <= 140; J += 10) {
+        g += '<line x1="80" y1="' + Y(J) + '" x2="520" y2="' + Y(J) + '" stroke="' + (J % 20 ? '#1e293b' : '#334155') + '" stroke-width="1"/>';
+        if (J % 20 === 0) g += '<text x="72" y="' + (Y(J) + 5) + '" fill="#94a3b8" font-size="13" text-anchor="end" font-family="Segoe UI, Arial">' + J + '</text>';
+    }
+    for (let T = -60; T <= 40; T += 5) {
+        g += '<line x1="' + X(T) + '" y1="30" x2="' + X(T) + '" y2="280" stroke="' + (T % 10 ? '#1e293b' : '#334155') + '" stroke-width="1"/>';
+        if (T % 10 === 0) g += '<text x="' + X(T) + '" y="298" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="Segoe UI, Arial">' + T + '</text>';
+    }
+    function path(Tm) {
+        const p = [];
+        for (let T = -60; T <= 40; T += 1) p.push((p.length ? 'L' : 'M') + X(T).toFixed(1) + ',' + Y(kvKurve(T, Tm)).toFixed(1));
+        return p.join(' ');
+    }
+    return '<svg viewBox="0 0 560 335" role="img" aria-label="Schlagenergie von S235JR und S235J2 über der Temperatur">' + g +
+        '<line x1="80" y1="' + Y(27) + '" x2="520" y2="' + Y(27) + '" stroke="#a3e635" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+        '<text x="515" y="' + (Y(27) - 6) + '" fill="#a3e635" font-size="13" text-anchor="end" font-family="Segoe UI, Arial">27 J</text>' +
+        '<line x1="80" y1="280" x2="525" y2="280" stroke="#e2e8f0" stroke-width="2"/>' +
+        '<line x1="80" y1="280" x2="80" y2="25" stroke="#e2e8f0" stroke-width="2"/>' +
+        '<path d="' + path(TM_JR) + '" fill="none" stroke="#38bdf8" stroke-width="3"/>' +
+        '<path d="' + path(TM_J2) + '" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="9 5"/>' +
+        '<text x="420" y="150" fill="#38bdf8" font-size="15" font-weight="bold" font-family="Segoe UI, Arial">S235JR</text>' +
+        '<text x="130" y="150" fill="#f59e0b" font-size="15" font-weight="bold" font-family="Segoe UI, Arial">S235J2</text>' +
+        '<text x="300" y="325" fill="#cbd5e1" font-size="14" text-anchor="middle" font-family="Segoe UI, Arial">Prüftemperatur in °C</text>' +
+        '<text x="22" y="155" fill="#cbd5e1" font-size="14" text-anchor="middle" transform="rotate(-90 22 155)" font-family="Segoe UI, Arial">Schlagenergie KV₂ in J</text>' +
+        '</svg>';
+})();
+
+// ---------- Gütegruppen (Werte aus der Tabelle "Haupt- und Zusatzsymbole für Stähle") ----------
+const GUETE = { JR: 20, J0: 0, J2: -20 };
+function tempText(T) { return (T > 0 ? '+' : T < 0 ? '−' : '') + Math.abs(T) + ' °C'; }
+
+// =====================================================================
+const TASKS = {
+// ---------------------------------------------------------------- Modul 1
+1: [
+    {
+        type: 'mc',
+        q: 'Was prüft man mit dem Kerbschlagbiegeversuch?',
+        options: ['Wie hart die Oberfläche eines Werkstoffs ist.',
+                  'Wie zäh ein Werkstoff bei schlagartiger Belastung ist.',
+                  'Wie viel Kraft ein Werkstoff bei langsamem Ziehen aushält.',
+                  'Wie gut sich ein Werkstoff zerspanen lässt.'],
+        correct: 1,
+        hint: 'Ein Hammer schlägt die Probe mit einem Schlag durch.',
+        explanation: 'Der Kerbschlagbiegeversuch prüft die Zähigkeit bei schlagartiger Belastung. Langsames Ziehen ist der Zugversuch.'
+    },
+    {
+        type: 'match',
+        q: 'Gehört die Beobachtung zu einem zähen oder zu einem spröden Bruch?',
+        options: ['zäher Bruch', 'spröder Bruch'],
+        items: [
+            { left: 'Die Probe ist stark verformt.', answer: 'zäher Bruch' },
+            { left: 'Die Bruchfläche glänzt und ist körnig.', answer: 'spröder Bruch' },
+            { left: 'Es wurde viel Energie verbraucht.', answer: 'zäher Bruch' },
+            { left: 'Die Bruchfläche ist matt und zerklüftet.', answer: 'zäher Bruch' },
+            { left: 'Das Bauteil bricht plötzlich, fast wie Glas.', answer: 'spröder Bruch' },
+            { left: 'Es wurde wenig Energie verbraucht.', answer: 'spröder Bruch' }
+        ],
+        hint: 'Zäh: verformt sich vorher. Spröde: bricht plötzlich.',
+        explanation: 'Zäh: stark verformt, matt und zerklüftet, viel Energie. Spröde: kaum verformt, glänzend und körnig, wenig Energie.'
+    },
+    {
+        type: 'mc',
+        q: 'Die Halterung aus der Situation ist kaum verformt. Die Bruchfläche glänzt und ist körnig. Was für ein Bruch ist das?',
+        options: ['ein zäher Bruch', 'ein spröder Bruch', 'ein Dauerbruch durch Rost', 'kein Bruch, nur eine Verformung'],
+        correct: 1,
+        hint: 'Schau in die Tabelle „So sieht der Bruch aus“.',
+        explanation: 'Kaum Verformung und eine glänzende, körnige Bruchfläche zeigen einen Sprödbruch.'
+    },
+    function () {
+        const all = [
+            { left: 'Ein zäher Werkstoff verformt sich, bevor er bricht.', answer: 'richtig' },
+            { left: 'Beim Kerbschlagbiegeversuch wird die Probe langsam auseinandergezogen.', answer: 'falsch' },
+            { left: 'Ein Stahl mit guten Werten im Zugversuch kann trotzdem spröde brechen.', answer: 'richtig' },
+            { left: 'Viel verbrauchte Schlagenergie bedeutet: Der Werkstoff ist spröde.', answer: 'falsch' },
+            { left: 'Bei schlagartiger Belastung kommt es auf die Zähigkeit an.', answer: 'richtig' },
+            { left: 'Einen Sprödbruch erkennt man an einer stark verformten Probe.', answer: 'falsch' },
+            { left: 'Ein spröder Werkstoff verbraucht beim Bruch wenig Energie.', answer: 'richtig' }
+        ];
+        return {
+            type: 'match', q: 'Richtig oder falsch?', options: ['richtig', 'falsch'], items: pickN(all, 5),
+            hint: 'Rot markierte Aussagen hast du noch falsch eingeschätzt. Lies den Lerntext dazu noch einmal.',
+            explanation: 'Merke: zäh = verformt sich, viel Energie. Spröde = kaum Verformung, wenig Energie. Der Zugversuch belastet langsam, nicht schlagartig.'
+        };
+    }
+],
+// ---------------------------------------------------------------- Modul 2
+2: [
+    {
+        type: 'match', shuffle: false, svg: SVG_PENDEL,
+        q: 'Beschrifte das Pendelschlagwerk. Welcher Begriff gehört zu welcher Nummer?',
+        options: ['Pendelhammer', 'Skala', 'Schleppzeiger', 'Probe', 'Fallhöhe h₁', 'Steighöhe h₂'],
+        items: [
+            { left: 'Nummer 1', answer: 'Pendelhammer' },
+            { left: 'Nummer 2', answer: 'Skala' },
+            { left: 'Nummer 3', answer: 'Schleppzeiger' },
+            { left: 'Nummer 4', answer: 'Probe' },
+            { left: 'Nummer 5', answer: 'Fallhöhe h₁' },
+            { left: 'Nummer 6', answer: 'Steighöhe h₂' }
+        ],
+        hint: 'Der Hammer startet rechts oben. Nach dem Schlag schwingt er nach links (gestrichelt).',
+        explanation: '1 Pendelhammer, 2 Skala, 3 Schleppzeiger (rot), 4 Probe, 5 Fallhöhe h₁ (Start), 6 Steighöhe h₂ (nach dem Schlag).'
+    },
+    {
+        type: 'order',
+        q: 'Bringe die Schritte des Versuchs in die richtige Reihenfolge.',
+        steps: [
+            'Die Probe so auf die Widerlager legen, dass die Kerbe vom Hammer weg zeigt.',
+            'Den Pendelhammer auf die Fallhöhe h₁ anheben und einrasten.',
+            'Den Schleppzeiger auf null stellen.',
+            'Den Hammer auslösen. Er schlägt die Probe mit einem Schlag durch.',
+            'Der Hammer schwingt bis zur Steighöhe h₂ weiter.',
+            'Die verbrauchte Schlagenergie am Schleppzeiger ablesen.'
+        ],
+        hint: 'Erst einlegen und vorbereiten. Dann schlagen. Dann ablesen.',
+        explanation: 'Probe einlegen → Hammer anheben → Zeiger auf null → auslösen → Hammer schwingt bis h₂ → Energie ablesen.'
+    },
+    {
+        type: 'match',
+        q: 'Was sagt die Steighöhe h₂ über den Werkstoff?',
+        options: ['zäh, viel Energie verbraucht', 'spröde, wenig Energie verbraucht'],
+        items: [
+            { left: 'Der Hammer schwingt nach dem Schlag fast so hoch wie am Start.', answer: 'spröde, wenig Energie verbraucht' },
+            { left: 'Der Hammer schwingt nach dem Schlag nur wenig hoch.', answer: 'zäh, viel Energie verbraucht' },
+            { left: 'Der Werkstoff bremst den Hammer stark.', answer: 'zäh, viel Energie verbraucht' },
+            { left: 'Die Probe bricht ohne großen Widerstand.', answer: 'spröde, wenig Energie verbraucht' }
+        ],
+        hint: 'Was die Probe an Energie verbraucht, fehlt dem Hammer danach.',
+        explanation: 'Kleine Steighöhe = viel Energie verbraucht = zäh. Große Steighöhe = wenig Energie verbraucht = spröde.'
+    },
+    {
+        type: 'mc',
+        q: 'Ein Mitschüler legt die Probe so ein, dass die Kerbe zum Hammer zeigt. Was ist richtig?',
+        options: ['Das ist richtig so. Der Hammer soll genau in die Kerbe treffen.',
+                  'Das ist falsch. Die Kerbe muss vom Hammer weg zeigen. Der Hammer trifft die Rückseite.',
+                  'Das ist egal. Die Lage der Kerbe hat keinen Einfluss.',
+                  'Das ist falsch. Die Kerbe muss nach oben zeigen.'],
+        correct: 1,
+        hint: 'Lies im Lerntext den ersten Schritt des Ablaufs.',
+        explanation: 'Die Kerbe zeigt vom Hammer weg. Der Hammer trifft die gegenüberliegende Seite. Nur so sind die Ergebnisse vergleichbar.'
+    }
+],
+// ---------------------------------------------------------------- Modul 3
+3: [
+    {
+        type: 'match', shuffle: false, svg: SVG_PROBE,
+        q: 'Welches Maß der Probe gehört zu welchem Buchstaben?',
+        options: ['Länge l', 'Höhe h', 'Höhe unter dem Kerb hₖ', 'Kerbwinkel α'],
+        items: [
+            { left: 'Buchstabe a', answer: 'Länge l' },
+            { left: 'Buchstabe b', answer: 'Höhe h' },
+            { left: 'Buchstabe c', answer: 'Höhe unter dem Kerb hₖ' },
+            { left: 'Buchstabe d', answer: 'Kerbwinkel α' }
+        ],
+        hint: 'hₖ ist die Höhe, die unter dem Kerb noch übrig bleibt. Der Winkel sitzt in der Kerbe.',
+        explanation: 'a = Länge l, b = Höhe h, c = Höhe unter dem Kerb hₖ, d = Kerbwinkel α.'
+    },
+    {
+        type: 'num', book: true,
+        q: 'Suche die Tabelle „Kerbschlagproben“ (bei „Kerbschlagbiegeversuch nach Charpy“). Trage die Nennmaße ein, also ohne die ±-Werte.',
+        note: 'Maße in mm bzw. Grad.',
+        fields: [
+            { label: 'Länge l (beide Proben)', unit: 'mm', ans: 55, scale: 1 },
+            { label: 'Höhe unter dem Kerb hₖ beim U-Kerb', unit: 'mm', ans: 5, scale: 1 },
+            { label: 'Höhe unter dem Kerb hₖ beim V-Kerb', unit: 'mm', ans: 8, scale: 1, errors: [{ v: 2, msg: 'Gesucht ist die Höhe, die unter dem Kerb übrig bleibt, nicht die Kerbtiefe.' }] },
+            { label: 'Kerbwinkel α beim V-Kerb', unit: '°', ans: 45, scale: 1 }
+        ],
+        hint: 'Die Probe ist 10 mm hoch. hₖ ist das, was unter dem Kerb noch übrig ist.',
+        explanation: 'l = 55 mm. U-Kerb: hₖ = 5 mm. V-Kerb: hₖ = 8 mm, α = 45°.'
+    },
+    function () {
+        const kerb = rnd(['U', 'V']), R = rnd([2, 8]), Wmax = rnd([300, 300, 150]);
+        const W = Wmax === 300 ? rint(12, 60) * 5 : rint(6, 28) * 5;
+        const zeichen = 'K' + kerb + sub(R) + (Wmax === 300 ? '' : String(Wmax)) + ' = ' + W + ' J';
+        return {
+            type: 'num', newLabel: 'Neues Kurzzeichen',
+            q: 'Entschlüssele das Kurzzeichen <strong>' + zeichen + '</strong>.',
+            fields: [
+                { label: 'Kerbform', kind: 'select', options: ['U-Kerb', 'V-Kerb'], ans: kerb + '-Kerb' },
+                { label: 'Radius der Hammerfinne', unit: 'mm', ans: R, scale: 1 },
+                { label: 'Arbeitsvermögen des Hammers', unit: 'J', ans: Wmax, scale: 1,
+                  errors: [{ v: R, msg: 'Die tiefgestellte Zahl ist der Radius der Hammerfinne, nicht das Arbeitsvermögen.' },
+                           { v: 0, msg: 'Steht keine weitere Zahl da, hat der Hammer 300 J.' }] },
+                { label: 'verbrauchte Schlagenergie', unit: 'J', ans: W, scale: 1 }
+            ],
+            hint: 'Zweiter Buchstabe = Kerbform. Tiefgestellte Zahl = Radius. Weitere Zahl = Arbeitsvermögen (fehlt sie: 300 J). Hinter dem „=“: verbrauchte Energie.',
+            explanation: '<strong>' + zeichen + '</strong>: ' + kerb + '-Kerb, Hammerfinne R = ' + R + ' mm, Arbeitsvermögen ' + Wmax + ' J' +
+                         (Wmax === 300 ? ' (keine weitere Zahl)' : '') + ', verbrauchte Schlagenergie ' + W + ' J.'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Im Werkstoffzeugnis steht <strong>KV₂ = 40 J</strong>. Ein Mitschüler sagt: „Der Hammer hatte also 2 J Arbeitsvermögen.“ Was stimmt?',
+        options: ['Er hat recht.',
+                  'Falsch. Die 2 ist der Radius der Hammerfinne. Da keine weitere Zahl folgt, hatte der Hammer 300 J.',
+                  'Falsch. Die 2 bedeutet, dass zwei Proben geprüft wurden.',
+                  'Falsch. Der Hammer hatte 40 J.'],
+        correct: 1,
+        hint: 'Schau in die Tabelle zum Kurzzeichen.',
+        explanation: 'Die tiefgestellte 2 ist der Radius der Hammerfinne (2 mm). Fehlt eine weitere Zahl, hatte der Hammer 300 J. Verbraucht wurden 40 J.'
+    }
+],
+// ---------------------------------------------------------------- Modul 4
+4: [
+    {
+        type: 'match', shuffle: false, svg: SVG_KURVE,
+        q: 'Wie heißen die Bereiche der Kurve?',
+        options: ['Hochlage', 'Steilabfall (Übergangsbereich)', 'Tieflage'],
+        items: [
+            { left: 'Nummer 1', answer: 'Hochlage' },
+            { left: 'Nummer 2', answer: 'Steilabfall (Übergangsbereich)' },
+            { left: 'Nummer 3', answer: 'Tieflage' }
+        ],
+        hint: 'Oben = hohe Energie. Unten = niedrige Energie. Dazwischen fällt die Kurve steil ab.',
+        explanation: '1 Hochlage (zäh), 2 Steilabfall (Übergang), 3 Tieflage (spröde).'
+    },
+    {
+        type: 'match',
+        q: 'Ist der Stahl in diesem Bereich zäh oder spröde?',
+        options: ['zäh', 'spröde', 'geht von zäh nach spröde über'],
+        keepOptionOrder: true,
+        items: [
+            { left: 'Hochlage', answer: 'zäh' },
+            { left: 'Steilabfall', answer: 'geht von zäh nach spröde über' },
+            { left: 'Tieflage', answer: 'spröde' }
+        ],
+        hint: 'Viel Energie = zäh. Wenig Energie = spröde.',
+        explanation: 'Hochlage: zäh. Steilabfall: Übergang. Tieflage: spröde.'
+    },
+    {
+        type: 'num', book: true,
+        q: 'Suche die Tabelle „Haupt- und Zusatzsymbole für Stähle“. Bei welcher Prüftemperatur erreichen diese Gütegruppen mindestens 27 J?',
+        note: 'Minuszeichen mit eintippen, z. B. -10.',
+        fields: [
+            { label: 'JR', unit: '°C', ans: 20, scale: 1 },
+            { label: 'J0', unit: '°C', ans: 0, scale: 1 },
+            { label: 'J2', unit: '°C', ans: -20, scale: 1, errors: [{ v: 20, msg: 'Achte auf das Vorzeichen: J2 wird unter null geprüft.' }] }
+        ],
+        hint: 'R steht für Raumtemperatur. Die 0 steht für 0 °C. J2 wird bei Frost geprüft.',
+        explanation: 'JR: +20 °C, J0: 0 °C, J2: −20 °C – jeweils mindestens 27 J.'
+    },
+    function () {
+        const g = rnd(Object.keys(GUETE));
+        const Tmin = rnd([20, 10, 0, -10, -20, -30].filter(T => T !== GUETE[g]));
+        const ok = Tmin >= GUETE[g];
+        return {
+            type: 'num', newLabel: 'Neuer Auftrag',
+            q: 'Ein Bauteil aus <strong>S235' + g + '</strong> wird bei Temperaturen bis <strong>' + tempText(Tmin) + '</strong> eingesetzt. ' +
+               'Ist die Prüftemperatur der Gütegruppe tief genug?',
+            fields: [
+                { label: 'Prüftemperatur von ' + g, unit: '°C', ans: GUETE[g], scale: 1 },
+                { label: 'Die Gütegruppe ist', kind: 'select', options: ['geeignet', 'nicht geeignet'], ans: ok ? 'geeignet' : 'nicht geeignet' }
+            ],
+            hint: 'Geeignet ist die Gütegruppe, wenn sie bei der tiefsten Einsatztemperatur oder darunter geprüft ist.',
+            explanation: g + ' wird bei ' + tempText(GUETE[g]) + ' geprüft. Einsatz bis ' + tempText(Tmin) + ': <strong>' + (ok ? 'geeignet' : 'nicht geeignet') + '</strong>' +
+                         (ok ? '.' : ' – bei dieser Kälte kann der Stahl spröde brechen.')
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Welche Gütegruppe nimmst du für eine Halterung, die im Winter draußen bis −20 °C belastet wird?',
+        options: ['S235JR', 'S235J0', 'S235J2', 'Das ist egal, die Festigkeit ist ja gleich.'],
+        correct: 2,
+        hint: 'Welche Gütegruppe wird bei −20 °C geprüft?',
+        explanation: 'S235J2 erreicht mindestens 27 J noch bei −20 °C. JR und J0 sind nur bei +20 °C bzw. 0 °C geprüft.'
+    }
+],
+// ---------------------------------------------------------------- Modul 5
+5: [
+    function () {
+        const ham = rnd([{ F: 200, h1: 1.5 }, { F: 100, h1: 1.5 }, { F: 250, h1: 1.2 }, { F: 125, h1: 1.2 }]);
+        const Wmax = Math.round(ham.F * ham.h1);
+        const W = rint(Math.round(Wmax * 0.1 / 5), Math.round(Wmax * 0.8 / 5)) * 5;      // Vielfache von 5 J
+        const dh = W / ham.F;                       // m, max. 3 Nachkommastellen
+        const h2 = Math.round((ham.h1 - dh) * 1000) / 1000;
+        return {
+            type: 'num',
+            q: 'Ein Pendelhammer hat die Gewichtskraft <strong>F = ' + ham.F + ' N</strong> und die Fallhöhe <strong>h₁ = ' + kom(ham.h1, 1) +
+               ' m</strong>. Nach dem Schlag steigt er bis <strong>h₂ = ' + kom(h2, 3).replace(/0+$/, '').replace(/,$/, '') + ' m</strong>.',
+            note: 'Rechne mit Metern. Runde W auf ganze J.',
+            fields: [
+                { label: 'Höhenunterschied h₁ − h₂', unit: 'm', ans: Math.round(dh * 1000) },
+                { label: 'verbrauchte Schlagenergie W', unit: 'J', ans: W, scale: 1, tol: 1,
+                  errors: [{ v: Math.round(ham.F * h2), msg: 'Du hast F · h₂ gerechnet. Gesucht ist F · (h₁ − h₂).' },
+                           { v: W * 1000, msg: 'Rechne mit Metern, nicht mit Millimetern.' }] },
+                { label: 'Arbeitsvermögen W<sub>max</sub>', unit: 'J', ans: Wmax, scale: 1 }
+            ],
+            hint: 'W = F · (h₁ − h₂). W<sub>max</sub> = F · h₁.',
+            explanation: 'h₁ − h₂ = ' + kom(dh, 3).replace(/0+$/, '').replace(/,$/, '') + ' m. W = ' + ham.F + ' N · ' + kom(dh, 3).replace(/0+$/, '').replace(/,$/, '') +
+                         ' m = <strong>' + W + ' J</strong>. W<sub>max</sub> = ' + ham.F + ' N · ' + kom(ham.h1, 1) + ' m = <strong>' + Wmax + ' J</strong>.'
+        };
+    },
+    function () {
+        const kerb = rnd(['U', 'V']), R = rnd([2, 8]);
+        const ham = rnd([{ F: 200, h1: 1.5 }, { F: 100, h1: 1.5 }]);
+        const Wmax = Math.round(ham.F * ham.h1);
+        const W = rint(4, Math.round(Wmax * 0.8 / 5)) * 5;
+        const h2 = Math.round((ham.h1 - W / ham.F) * 1000) / 1000;
+        const richtig = 'K' + kerb + sub(R) + (Wmax === 300 ? '' : String(Wmax)) + ' = ' + W + ' J';
+        const opts = shuffle([
+            richtig,
+            'K' + kerb + sub(R) + (Wmax === 300 ? '150' : '') + ' = ' + W + ' J',
+            'K' + (kerb === 'U' ? 'V' : 'U') + sub(R) + (Wmax === 300 ? '' : String(Wmax)) + ' = ' + W + ' J',
+            'K' + kerb + sub(R === 2 ? 8 : 2) + (Wmax === 300 ? '' : String(Wmax)) + ' = ' + W + ' J'
+        ]);
+        return {
+            type: 'num', newLabel: 'Neue Aufgabe',
+            q: 'Eine Probe mit <strong>' + kerb + '-Kerb</strong> wird mit einer Hammerfinne <strong>R = ' + R + ' mm</strong> geprüft. ' +
+               'Hammer: F = ' + ham.F + ' N, h₁ = ' + kom(ham.h1, 1) + ' m. Nach dem Schlag: h₂ = ' + kom(h2, 3).replace(/0+$/, '').replace(/,$/, '') + ' m.',
+            note: 'Runde auf ganze J.',
+            fields: [
+                { label: 'verbrauchte Schlagenergie W', unit: 'J', ans: W, scale: 1, tol: 1 },
+                { label: 'Arbeitsvermögen W<sub>max</sub>', unit: 'J', ans: Wmax, scale: 1 },
+                { label: 'Kurzzeichen', kind: 'select', options: opts, ans: richtig }
+            ],
+            hint: 'Erst W und W<sub>max</sub> rechnen. Beim Kurzzeichen: Bei 300 J steht keine weitere Zahl.',
+            explanation: 'W = ' + ham.F + ' N · (' + kom(ham.h1, 1) + ' m − ' + kom(h2, 3).replace(/0+$/, '').replace(/,$/, '') + ' m) = ' + W + ' J. W<sub>max</sub> = ' + Wmax + ' J. Kurzzeichen: <strong>' + richtig + '</strong>.'
+        };
+    },
+    {
+        type: 'mc',
+        q: 'Ein Mitschüler rechnet: W = 200 N · (1500 mm − 630 mm) = <strong>174 000 J</strong>. Was ist falsch?',
+        options: ['Nichts, das Ergebnis ist richtig.',
+                  'Er hat mit Millimetern gerechnet. In Metern kommt 174 J heraus.',
+                  'Er hätte h₁ und h₂ addieren müssen.',
+                  'Er hätte durch F teilen müssen.'],
+        correct: 1,
+        hint: '1 J = 1 N · m. Welche Längeneinheit braucht man also?',
+        explanation: 'Mit 1,5 m und 0,63 m: W = 200 N · 0,87 m = 174 J. Mit mm wird das Ergebnis 1000-mal zu groß.'
+    }
+],
+// ---------------------------------------------------------------- Modul 6
+6: [
+    {
+        type: 'num', svg: SVG_REIHE,
+        q: 'Lies im Diagramm die Schlagenergie beider Stähle bei <strong>−15 °C</strong> ab.',
+        note: 'Ein Kästchen in der Höhe sind 10 J. Auf etwa 5 J genau ablesen reicht.',
+        fields: [
+            { label: 'S235JR bei −15 °C', unit: 'J', ans: KV_JR_M15, scale: 1, tol: 6 },
+            { label: 'S235J2 bei −15 °C', unit: 'J', ans: KV_J2_M15, scale: 1, tol: 8 }
+        ],
+        hint: 'Geh bei −15 °C (zwischen −20 und −10) senkrecht nach oben bis zur Kurve. Dann waagerecht nach links.',
+        explanation: 'S235JR: etwa <strong>' + KV_JR_M15 + ' J</strong> (Tieflage). S235J2: etwa <strong>' + KV_J2_M15 + ' J</strong> (noch über 27 J).'
+    },
+    {
+        type: 'match', svg: SVG_REIHE,
+        q: 'Ordne zu: In welchem Bereich liegt der Stahl bei der Temperatur?',
+        options: ['Hochlage', 'Steilabfall', 'Tieflage'],
+        keepOptionOrder: true,
+        items: [
+            { left: 'S235J2 bei +20 °C', answer: 'Hochlage' },
+            { left: 'S235JR bei −15 °C', answer: 'Tieflage' },
+            { left: 'S235J2 bei −15 °C', answer: 'Steilabfall' },
+            { left: 'S235J2 bei −50 °C', answer: 'Tieflage' }
+        ],
+        hint: 'Oben flach = Hochlage. Steil = Steilabfall. Unten flach = Tieflage.',
+        explanation: 'S235JR liegt bei −15 °C schon in der Tieflage. S235J2 ist bei −15 °C im Steilabfall, aber noch deutlich über 27 J.'
+    },
+    {
+        type: 'num',
+        q: 'Kläre den Schadensfall.',
+        fields: [
+            { label: 'Bei −15 °C ist S235JR', kind: 'select', options: ['zäh', 'spröde'], ans: 'spröde' },
+            { label: 'Die 27 J von S235JR gelten bei', kind: 'select', options: ['+20 °C', '0 °C', '−20 °C'], ans: '+20 °C' },
+            { label: 'Für die neue Halterung nimmt man', kind: 'select', options: ['S235JR', 'S235J2'], ans: 'S235J2' }
+        ],
+        hint: 'Schau, wo S235JR bei −15 °C im Diagramm liegt. Und welche Gütegruppe ist bei Frost geprüft?',
+        explanation: 'S235JR ist bei −15 °C spröde. Seine 27 J gelten nur bei +20 °C. Beim Stoß ist die Halterung darum ohne Verformung gebrochen. ' +
+                     'Die neue Halterung bekommt <strong>S235J2</strong>: Er erreicht 27 J noch bei −20 °C.'
+    },
+    {
+        type: 'mc',
+        q: 'Frau Schäfer fragt: „Woran hättest du auch ohne Versuch erkannt, dass es ein Sprödbruch war?“',
+        options: ['An der Farbe des Lacks.',
+                  'Die Halterung war kaum verformt und die Bruchfläche glänzt und ist körnig.',
+                  'Die Halterung war stark verbogen.',
+                  'Die Bruchfläche ist matt und zerklüftet.'],
+        correct: 1,
+        hint: 'Denk an die Tabelle aus Modul 1.',
+        explanation: 'Kaum Verformung und eine glänzende, körnige Bruchfläche sind typisch für einen Sprödbruch.'
+    }
+]
+};
+
+// =====================================================================
+// Aufgaben-Engine für die Lernmodule (Aufbau wie die C#-Vorlage)
+// Aufgabentypen: mc (Auswahl), num (Zahlen eingeben, auch mit Auswahlfeldern; tol = Spielraum),
+//                match (Zuordnen), order (Reihenfolge)
+// Eine Aufgabe ist ein Objekt oder eine Funktion, die ein Objekt liefert.
+// Funktionen erzeugen bei jedem Öffnen neue Zahlen ("Neue Zahlen"-Knopf).
+// Längen werden intern als ganze Zahlen in µm gespeichert (keine Rundungsfehler).
+// Der Fortschritt wird im Browser gespeichert (localStorage) und nach einem Neuladen
+// wiederhergestellt. Eigener Speicherplatz pro Datei, also pro Thema und Variante.
+// =====================================================================
+
+// Grundlagen-Module: Standard 1–4. Ein Thema kann in tasks.js BASIC_MODULES setzen (z. B. [1, 2, 3, 4, 5]).
+const BASIC = (typeof BASIC_MODULES !== 'undefined') ? BASIC_MODULES : [1, 2, 3, 4];
+let completedModules = new Set();
+let basicQuizPassed = false;
+let current = {};
+let openNum = null;      // gerade geöffnetes Modul (oder null = Übersicht)
+
+// Lernnachweis (nur wenn ein Thema in tasks.js LERNNACHWEIS setzt, z. B. { thema: 'Toleranzen' }):
+// Name, Ergebnis beim ersten Versuch und Zeitstempel. Alles bleibt nur im Browser, nichts wird verschickt.
+const NACHWEIS = (typeof LERNNACHWEIS !== 'undefined') ? LERNNACHWEIS : null;
+let studentName = '';
+let startedAt = null;    // Zeitpunkt der Namenseingabe
+let fails = {};          // fails[modul][aufgabe] = true, wenn einmal falsch beantwortet (bleibt auch bei "Neue Zahlen")
+let stats = {};          // stats[modul] = { ok, total, at } beim ersten Abschluss
+let answered = false;    // schon eine Aufgabe beantwortet? Dann ist der Name fest.
+
+// ---------- Hilfsfunktionen ----------
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rint(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+function pickN(arr, n) { return shuffle(arr).slice(0, n); }
+
+// µm -> "24,9" (mm). dec = Nachkommastellen, sonst so wenig wie nötig (mind. 1)
+function mm(um, dec) {
+    if (dec === undefined) {
+        const a = Math.abs(um);
+        dec = (a % 100 === 0) ? 1 : (a % 10 === 0) ? 2 : 3;
+    }
+    return (um < 0 ? '−' : '') + (Math.abs(um) / 1000).toFixed(dec).replace('.', ',');
+}
+// mit Vorzeichen: +0,2 / −0,1 / 0
+function mmS(um, dec) { return um === 0 ? '0' : (um > 0 ? '+' : '') + mm(um, dec); }
+// µm mit Vorzeichen: +15 / −7 / 0
+function umS(v) { return v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v); }
+function num(n) { return String(n).replace('.', ','); }
+
+function parseNum(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(/(mm|µm|um)$/i, '')
+        .replace(/[−–]/g, '-').replace('±', '').replace(',', '.');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+}
+
+const TYPE_LABEL = {
+    mc: '✅ Auswählen',
+    num: '🔢 Rechnen',
+    match: '🔗 Zuordnen',
+    order: '↕️ Reihenfolge'
+};
+const TYPE_NOTE = {
+    mc: 'Klicke die richtige Antwort an.',
+    num: 'Tippe deine Ergebnisse ein. Komma oder Punkt ist egal.',
+    match: 'Wähle bei jeder Zeile die passende Antwort aus.',
+    order: 'Bringe die Schritte mit ▲ und ▼ in die richtige Reihenfolge.'
+};
+
+// ---------- Aufgabe vorbereiten ----------
+function resolveTask(def) {
+    const generated = (typeof def === 'function');
+    const t = generated ? def() : JSON.parse(JSON.stringify(def));
+    t.regen = generated;
+    if (t.type === 'match') {
+        const items = (t.shuffle === false) ? t.items : shuffle(t.items);
+        // Auswahlliste mischen, damit ihre Reihenfolge nicht die Lösung verrät.
+        // Nicht bei nur 2 Möglichkeiten (z. B. richtig/falsch) oder mit keepOptionOrder: true.
+        let opts = t.options;
+        if (t.keepOptionOrder !== true && opts.length > 2) {
+            const sol = items.map(it => it.answer).join('|');
+            let k = 0;
+            do { opts = shuffle(t.options); k++; }
+            while (k < 20 && opts.slice(0, items.length).join('|') === sol);
+        }
+        t.fields = items.map(it => ({ label: it.left, kind: 'select', options: opts, ans: it.answer, errors: it.errors }));
+    }
+    // typische Fehlerwerte, die zufällig gleich der Lösung sind, entfernen
+    (t.fields || []).forEach(f => { if (f.errors) f.errors = f.errors.filter(e => e.v !== f.ans); });
+    if (t.type === 'order') {
+        let cur;
+        do { cur = shuffle(t.steps.map((s, k) => k)); } while (cur.every((v, k) => v === k));
+        t.cur = cur;
+    }
+    return t;
+}
+
+function qDiv(n, i) { return document.querySelector('.quiz-question[data-module="' + n + '"][data-question="' + i + '"]'); }
+
+// ---------- Darstellung ----------
+function renderTask(n, i) {
+    const t = current[n][i];
+    const id = n + '_' + i;
+    let h = '<div class="quiz-question task-' + t.type + '" data-module="' + n + '" data-question="' + i + '">';
+    h += '<div class="task-head"><span class="task-type">' + TYPE_LABEL[t.type] + '</span>' +
+         (t.book ? '<span class="task-book">📘 Tabellenbuch</span>' : '') + '</div>';
+    h += '<p>' + (i + 1) + '. ' + t.q + '</p>';
+    if (t.svg) h += '<div class="sketch">' + t.svg + '</div>';
+    h += '<div class="task-note">' + (t.note || TYPE_NOTE[t.type]) + '</div>';
+
+    if (t.type === 'mc') {
+        t.options.forEach((opt, j) => {
+            h += '<div class="quiz-option" onclick="answerMC(' + n + ',' + i + ',' + j + ')">' +
+                 '<input type="radio" name="q' + id + '" id="q' + id + '_' + j + '">' +
+                 '<label for="q' + id + '_' + j + '">' + opt + '</label></div>';
+        });
+    } else if (t.type === 'order') {
+        h += '<ol class="order-list">';
+        t.cur.forEach((si, pos) => {
+            h += '<li class="order-item"><span class="order-text">' + t.steps[si] + '</span>' +
+                 '<span class="order-btns">' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',-1)" aria-label="nach oben"' + (pos === 0 ? ' disabled' : '') + '>▲</button>' +
+                 '<button type="button" onclick="moveStep(' + n + ',' + i + ',' + pos + ',1)" aria-label="nach unten"' + (pos === t.cur.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                 '</span></li>';
+        });
+        h += '</ol>';
+    } else {
+        h += '<div class="fields">';
+        t.fields.forEach((f, k) => {
+            const fid = 'in' + id + '_' + k;
+            h += '<div class="field-row" id="row' + id + '_' + k + '">' +
+                 '<label class="field-label" for="' + fid + '">' + f.label + '</label><div class="field-input">';
+            if (f.kind === 'select') {
+                h += '<select id="' + fid + '"><option value="">– bitte wählen –</option>' +
+                     f.options.map(o => '<option>' + o + '</option>').join('') + '</select>';
+            } else {
+                if (f.prefix) h += '<span class="field-pre">' + f.prefix + '</span>';
+                h += '<input type="text" inputmode="decimal" autocomplete="off" id="' + fid + '"' +
+                     ' onkeydown="if(event.key===\'Enter\')checkTask(' + n + ',' + i + ')">';
+                h += '<span class="field-unit">' + f.unit + '</span>';
+            }
+            h += '</div><div class="field-msg"></div></div>';
+        });
+        h += '</div>';
+    }
+
+    h += '<div class="task-buttons">';
+    if (t.type !== 'mc') h += '<button type="button" class="btn-check" onclick="checkTask(' + n + ',' + i + ')">Prüfen</button>';
+    if (t.regen) h += '<button type="button" class="btn-new" onclick="newTask(' + n + ',' + i + ')">🎲 ' + (t.newLabel || (t.type === 'num' ? 'Neue Zahlen' : 'Neue Aufgabe')) + '</button>';
+    h += '</div>';
+    h += '<div class="quiz-feedback" data-feedback="' + n + '-' + i + '"></div></div>';
+    return h;
+}
+
+function setResult(n, i, ok, extra) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    const fb = qd.querySelector('.quiz-feedback');
+    fb.classList.add('show');
+    fb.classList.toggle('correct', ok);
+    fb.classList.toggle('wrong', !ok);
+    qd.classList.toggle('correct', ok);
+    qd.classList.toggle('wrong', !ok);
+    fb.innerHTML = ok ? '✓ Richtig! ' + t.explanation
+                      : '✗ Noch nicht ganz richtig. ' + (extra || '') + 'Hinweis: ' + t.hint;
+    if (ok) qd.querySelectorAll('input[type=text], select').forEach(el => el.disabled = true);
+}
+
+// ---------- Antworten prüfen ----------
+function noteAttempt(n, i, wrong) {
+    if (restoring) return;
+    answered = true;
+    if (wrong) (fails[n] = fails[n] || [])[i] = true;
+    if (NACHWEIS) updateNameBar();
+}
+
+function answerMC(n, i, j) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    qd.querySelectorAll('input[type="radio"]').forEach((r, k) => { r.checked = (k === j); });
+    t.picked = j;
+    noteAttempt(n, i, j !== t.correct);
+    setResult(n, i, j === t.correct);
+    saveState();
+}
+
+function checkTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    let ok = true, empty = false, wrongEntry = false;
+    t.checked = true;
+
+    if (t.type === 'order') {
+        ok = t.cur.every((v, k) => v === k);
+        noteAttempt(n, i, !ok);
+        qd.querySelectorAll('.order-item').forEach((li, pos) => {
+            li.classList.toggle('ok', t.cur[pos] === pos);
+            li.classList.toggle('bad', t.cur[pos] !== pos);
+        });
+        setResult(n, i, ok);
+        saveState();
+        return;
+    }
+
+    t.fields.forEach((f, k) => {
+        const row = document.getElementById('row' + n + '_' + i + '_' + k);
+        const el = row.querySelector('input, select');
+        const msgEl = row.querySelector('.field-msg');
+        let good = false, msg = '';
+        if (f.kind === 'select') {
+            if (!el.value) { msg = 'Bitte wähle etwas aus.'; empty = true; }
+            else {
+                good = (el.value === f.ans);
+                const e = !good && f.errors && f.errors.find(e => e.v === el.value);
+                if (e) msg = e.msg;
+            }
+        } else {
+            const v = parseNum(el.value);
+            if (el.value.trim() === '') { msg = 'Bitte trage eine Zahl ein.'; empty = true; }
+            else if (isNaN(v)) { msg = 'Das ist keine Zahl. Beispiel: 24,98'; }
+            else {
+                // scale: Stellen der Prüfung (Standard 1000 = drei Nachkommastellen; ans und tol in derselben Stufe)
+                let x = (f.unit === 'µm') ? Math.round(v) : Math.round(v * (f.scale || 1000));
+                if (f.prefix === '±') x = Math.abs(x);
+                // tol: erlaubter Spielraum (gleiche Einheit wie ans), z. B. für Werte aus verschiedenen Tabellenbüchern
+                good = f.tol ? Math.abs(x - f.ans) <= f.tol
+                             : (x === f.ans) && (f.unit !== 'µm' || Math.abs(v - Math.round(v)) < 1e-9);
+                if (!good) {
+                    const e = f.errors && f.errors.find(e => e.v === x);
+                    if (e) msg = e.msg;
+                    else if (f.positive && x === -f.ans) msg = 'Die Toleranz ist immer positiv.';
+                }
+            }
+        }
+        row.classList.toggle('ok', good);
+        row.classList.toggle('bad', !good);
+        msgEl.textContent = msg;
+        if (!good) ok = false;
+        if (!good && el.value.trim() !== '') wrongEntry = true;
+    });
+    noteAttempt(n, i, wrongEntry);
+    setResult(n, i, ok, empty ? 'Es fehlen noch Eingaben. ' : '');
+    saveState();
+}
+
+function moveStep(n, i, pos, dir) {
+    const t = current[n][i];
+    const p2 = pos + dir;
+    if (p2 < 0 || p2 >= t.cur.length) return;
+    [t.cur[pos], t.cur[p2]] = [t.cur[p2], t.cur[pos]];
+    t.checked = false;
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+function newTask(n, i) {
+    current[n][i] = resolveTask(TASKS[n][i]);
+    qDiv(n, i).outerHTML = renderTask(n, i);
+    saveState();
+}
+
+// ---------- Module öffnen und abschließen ----------
+function openModule(moduleNum) {
+    if (NACHWEIS && !studentName) { askName(); return; }
+    if (moduleNum > BASIC.length && !basicQuizPassed) {
+        alert('🔒 Dieses Modul ist noch gesperrt. Schließe zuerst die Module 1 bis ' + BASIC.length + ' ab!');
+        return;
+    }
+    current = {};
+    current[moduleNum] = TASKS[moduleNum].map(resolveTask);
+    showModule(moduleNum);
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function showModule(moduleNum) {
+    openNum = moduleNum;
+    document.getElementById('module-grid').style.display = 'none';
+    const module = modules[moduleNum];
+
+    let html = '<div class="module-content active">' +
+               '<h2>' + module.title + '</h2>' + module.content +
+               '<div class="quiz-section"><h3>📝 Verständnis-Check</h3>';
+    for (let i = 0; i < current[moduleNum].length; i++) html += renderTask(moduleNum, i);
+    html += '</div>' +
+            '<button class="btn btn-back" onclick="backToOverview()">← Übersicht</button>' +
+            '<button class="btn" onclick="completeModule(' + moduleNum + ')">Modul abschließen →</button>' +
+            '</div>';
+    document.getElementById('module-content-container').innerHTML = html;
+}
+
+function completeModule(moduleNum) {
+    for (let i = 0; i < current[moduleNum].length; i++) {
+        const qd = qDiv(moduleNum, i);
+        if (!qd || !qd.classList.contains('correct')) {
+            alert('Aufgabe ' + (i + 1) + ' ist noch nicht richtig gelöst. Löse zuerst alle Aufgaben. Dann kannst du das Modul abschließen.');
+            qd.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+    }
+    completedModules.add(moduleNum);
+    if (!stats[moduleNum]) {
+        const total = TASKS[moduleNum].length;
+        const bad = (fails[moduleNum] || []).filter(Boolean).length;
+        stats[moduleNum] = { ok: total - bad, total: total, at: Date.now() };
+    }
+    checkUnlocks();
+    updateProgress();
+    saveState();
+    alert('🎉 Modul ' + moduleNum + ' geschafft!');
+    backToOverview();
+}
+
+function backToOverview() {
+    openNum = null;
+    current = {};
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+    window.scrollTo(0, 0);
+    saveState();
+}
+
+function checkUnlocks(silent) {
+    if (BASIC.every(m => completedModules.has(m)) && !basicQuizPassed) {
+        basicQuizPassed = true;
+        const profi = Object.keys(modules).map(Number).filter(m => m > BASIC.length);
+        if (!silent) alert('🔓 Super! Du hast die Grundlagen geschafft. Die Profi-Module ' +
+                         (profi.length > 1 ? profi.slice(0, -1).join(', ') + ' und ' + profi[profi.length - 1] : profi.join('')) + ' sind jetzt frei!');
+        profi.forEach(m => {
+            const card = document.getElementById('card-' + m);
+            card.classList.remove('locked');
+            card.querySelector('.module-description').textContent = UNLOCK_TEXT[m];
+        });
+    }
+}
+
+function updateProgress() {
+    const total = Object.keys(modules).length;
+    const bar = document.getElementById('progress');
+    bar.style.width = (completedModules.size / total * 100) + '%';
+    bar.textContent = completedModules.size + ' von ' + total + ' Modulen abgeschlossen';
+    completedModules.forEach(m => {
+        const card = document.getElementById('card-' + m);
+        if (card) card.classList.add('completed');
+    });
+    if (completedModules.size === total) document.getElementById('badge').classList.add('show');
+}
+
+// ---------- Fortschritt speichern und wiederherstellen ----------
+// Alles bleibt nur im Browser dieses Geräts. Nichts wird verschickt.
+// Der Schlüssel enthält den Pfad der Datei (Thema + Variante) und einen Fingerabdruck
+// der Aufgaben. Ändern sich Module oder Aufgabenzahl, wird ein alter Stand ignoriert.
+const STORE_KEY = 'lernmodule:' + location.pathname + ':' +
+    Object.keys(TASKS).map(n => n + '.' + TASKS[n].length).join('-') + ':b' + BASIC.length;
+let restoring = false;
+let resetting = false;   // beim Zurücksetzen nichts mehr speichern
+
+function storageGet() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
+}
+function storageSet(v) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); return true; } catch (e) { return false; }
+}
+
+// Eingaben aus den Feldern in die Aufgaben-Objekte übernehmen
+function captureInputs() {
+    if (openNum === null || !current[openNum]) return;
+    current[openNum].forEach((t, i) => {
+        if (!t.fields) return;
+        t.vals = t.fields.map((f, k) => {
+            const el = document.getElementById('in' + openNum + '_' + i + '_' + k);
+            return el ? el.value : '';
+        });
+    });
+}
+
+function saveState() {
+    if (restoring || resetting) return;
+    captureInputs();
+    storageSet({
+        v: 1,
+        done: Array.from(completedModules),
+        open: openNum,
+        tasks: openNum !== null ? current[openNum] : null,
+        y: openNum !== null ? Math.round(window.scrollY) : 0,
+        name: studentName, start: startedAt, fails: fails, stats: stats, answered: answered
+    });
+}
+
+function restoreTask(n, i) {
+    const t = current[n][i];
+    const qd = qDiv(n, i);
+    if (!qd) return;
+    if (t.type === 'mc') {
+        if (typeof t.picked === 'number') answerMC(n, i, t.picked);
+        return;
+    }
+    if (t.vals) t.vals.forEach((val, k) => {
+        const el = document.getElementById('in' + n + '_' + i + '_' + k);
+        if (el) el.value = val;
+    });
+    if (t.checked) checkTask(n, i);
+}
+
+function restoreState() {
+    const st = storageGet();
+    if (!st || st.v !== 1) return false;
+    restoring = true;
+    try {
+        if (typeof st.name === 'string') studentName = st.name;
+        startedAt = st.start || null;
+        fails = st.fails || {};
+        stats = st.stats || {};
+        answered = !!st.answered;
+        (st.done || []).forEach(m => { if (modules[m]) completedModules.add(m); });
+        checkUnlocks(true);
+        updateProgress();
+        const n = st.open;
+        if (n !== null && modules[n] && Array.isArray(st.tasks) && st.tasks.length === TASKS[n].length &&
+            (n <= BASIC.length || basicQuizPassed)) {
+            current = {};
+            current[n] = st.tasks;
+            showModule(n);
+            for (let i = 0; i < st.tasks.length; i++) restoreTask(n, i);
+            window.scrollTo(0, st.y || 0);
+        }
+    } catch (e) {
+        // Gespeicherter Stand passt nicht: neu anfangen
+        completedModules = new Set();
+        basicQuizPassed = false;
+        current = {};
+        backToOverviewSilent();
+    }
+    restoring = false;
+    saveState();
+    return completedModules.size > 0 || openNum !== null;
+}
+
+function backToOverviewSilent() {
+    openNum = null;
+    document.getElementById('module-grid').style.display = 'grid';
+    document.getElementById('module-content-container').innerHTML = '';
+}
+
+function resetProgress() {
+    if (!confirm('Willst du wirklich von vorne anfangen? Dein ganzer Fortschritt in diesem Lernmodul wird gelöscht' +
+                 (NACHWEIS ? ', auch dein Name und dein Lernnachweis.' : '.'))) return;
+    resetting = true;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.reload();
+}
+
+function showToast(text) {
+    const el = document.createElement('div');
+    el.className = 'save-toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('hide'), 3500);
+    setTimeout(() => el.remove(), 4200);
+}
+
+(function initSaving() {
+    const css = document.createElement('style');
+    css.textContent =
+        '.save-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;' +
+        'margin:-15px 0 25px 0;font-size:15px;color:#94a3b8;}' +
+        '.save-bar button{background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:8px;' +
+        'padding:8px 14px;font-size:15px;cursor:pointer;}' +
+        '.save-bar button:hover{color:#f8fafc;border-color:#94a3b8;}' +
+        '.save-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;width:max-content;' +
+        'background:#1e293b;color:#f8fafc;border:2px solid #10b981;border-radius:10px;padding:14px 20px;' +
+        'font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .6s;max-width:calc(100% - 32px);text-align:center;}' +
+        '.save-toast.hide{opacity:0;}';
+    document.head.appendChild(css);
+
+    // Prüfen, ob der Browser speichern darf
+    let canSave = false;
+    try { localStorage.setItem('lernmodule:test', '1'); localStorage.removeItem('lernmodule:test'); canSave = true; } catch (e) {}
+
+    const bar = document.querySelector('.progress-bar');
+    if (canSave && bar) {
+        const info = document.createElement('div');
+        info.className = 'save-bar';
+        info.innerHTML = '<span>💾 Dein Fortschritt wird auf diesem Gerät gespeichert.</span>' +
+                         '<button type="button" onclick="resetProgress()">↺ Von vorne anfangen</button>';
+        bar.insertAdjacentElement('afterend', info);
+    }
+    if (!canSave) return;
+
+    // Eingaben merken, auch bevor "Prüfen" gedrückt wird
+    let timer = null;
+    document.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(saveState, 400); });
+    document.addEventListener('change', saveState);
+    let sTimer = null;
+    window.addEventListener('scroll', () => {
+        if (openNum === null) return;
+        clearTimeout(sTimer); sTimer = setTimeout(saveState, 500);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+
+    if (restoreState()) showToast('👋 Willkommen zurück! Dein Fortschritt ist wieder da.');
+})();
+
+// ---------- Lernnachweis ----------
+function escHtml(x) {
+    return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtTime(ms, withSec) {
+    const d = new Date(ms);
+    const p = v => String(v).padStart(2, '0');
+    const tage = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    return tage[d.getDay()] + ', ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + (withSec ? ':' + p(d.getSeconds()) : '') + ' Uhr';
+}
+function nameLocked() { return answered || completedModules.size > 0; }
+
+function closeOverlay(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+function askName() {
+    if (document.getElementById('name-overlay')) return;
+    const parts = studentName ? studentName.split(' ') : ['', ''];
+    const ov = document.createElement('div');
+    ov.className = 'ln-overlay';
+    ov.id = 'name-overlay';
+    ov.innerHTML =
+        '<div class="ln-dialog" role="dialog" aria-labelledby="ln-name-h">' +
+        '<h2 id="ln-name-h">👤 Wie heißt du?</h2>' +
+        '<p>Dein Name steht am Ende auf deinem <strong>Lernnachweis</strong>.</p>' +
+        '<p class="ln-small">Der Name bleibt nur auf diesem Gerät. Er wird nicht verschickt. ' +
+        'Nach der ersten Aufgabe kannst du ihn nicht mehr ändern.</p>' +
+        '<label for="ln-vor">Vorname</label><input id="ln-vor" type="text" autocomplete="given-name" maxlength="40" value="' + escHtml(parts[0] || '') + '">' +
+        '<label for="ln-nach">Nachname</label><input id="ln-nach" type="text" autocomplete="family-name" maxlength="40" value="' + escHtml(parts.slice(1).join(' ')) + '">' +
+        '<div class="ln-msg" id="ln-msg"></div>' +
+        '<div class="ln-btns">' +
+        (studentName ? '<button type="button" class="ln-sec" onclick="closeOverlay(\'name-overlay\')">Abbrechen</button>' : '') +
+        '<button type="button" onclick="saveName()">Los geht\'s →</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelectorAll('input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); }));
+    setTimeout(() => document.getElementById('ln-vor').focus(), 50);
+}
+
+function saveName() {
+    const clean = v => v.trim().replace(/\s+/g, ' ');
+    const vor = clean(document.getElementById('ln-vor').value);
+    const nach = clean(document.getElementById('ln-nach').value);
+    const okName = v => /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ][A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ' .-]*[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ.]$/.test(v);
+    const msg = document.getElementById('ln-msg');
+    if (!okName(vor) || !okName(nach)) {
+        msg.textContent = 'Bitte gib deinen Vornamen und deinen Nachnamen ein. Nur Buchstaben.';
+        return;
+    }
+    studentName = vor + ' ' + nach;
+    if (!startedAt) startedAt = Date.now();
+    closeOverlay('name-overlay');
+    updateNameBar();
+    saveState();
+}
+
+function updateNameBar() {
+    const el = document.getElementById('ln-who');
+    if (!el) return;
+    el.innerHTML = studentName ? '👤 <strong>' + escHtml(studentName) + '</strong>' +
+        (nameLocked() ? '' : ' <button type="button" class="ln-link" onclick="askName()">ändern</button>')
+        : '👤 <button type="button" class="ln-link" onclick="askName()">Namen eingeben</button>';
+}
+
+let clockTimer = null;
+function showNachweis() {
+    if (!studentName) { askName(); return; }
+    captureInputs();
+    const nums = Object.keys(modules).map(Number).sort((a, b) => a - b);
+    const total = nums.length;
+    const done = nums.filter(m => completedModules.has(m));
+    let okSum = 0, taskSum = 0;
+    done.forEach(m => { if (stats[m]) { okSum += stats[m].ok; taskSum += stats[m].total; } });
+    const variante = document.title.split('–').pop().trim();
+    const pct = Math.round(done.length / total * 100);
+
+    let rows = '';
+    nums.forEach(m => {
+        const st = stats[m];
+        const isDone = completedModules.has(m);
+        const title = modules[m].title.replace(/^Modul \d+:\s*/, '');
+        rows += '<tr class="' + (isDone ? 'ln-done' : 'ln-open') + '">' +
+            '<td class="ln-nr">' + (isDone ? '✅' : '⬜') + ' ' + m + '</td>' +
+            '<td>' + escHtml(title) + '</td>' +
+            '<td class="ln-res">' + (isDone ? (st ? st.ok + ' / ' + st.total : '–') : '') + '</td>' +
+            '<td class="ln-time">' + (isDone ? (st ? fmtTime(st.at) : 'abgeschlossen') : 'offen') + '</td></tr>';
+    });
+
+    const ov = document.createElement('div');
+    ov.className = 'ln-overlay';
+    ov.id = 'nachweis-overlay';
+    ov.innerHTML =
+        '<div class="ln-wrap">' +
+        '<div class="ln-card' + (done.length === total ? ' ln-all' : '') + '">' +
+        '<div class="ln-head"><span>📄 Lernnachweis</span><span>' + escHtml(NACHWEIS.thema) + ' · ' + escHtml(variante) + '</span></div>' +
+        '<div class="ln-name">' + escHtml(studentName) + '</div>' +
+        '<div class="ln-progress"><div class="ln-progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="ln-big">' + (done.length === total ? '🏅 ' : '') + done.length + ' von ' + total + ' Modulen abgeschlossen</div>' +
+        (taskSum ? '<div class="ln-score">Beim ersten Versuch richtig: <strong>' + okSum + ' von ' + taskSum + ' Aufgaben</strong> (' +
+                   Math.round(okSum / taskSum * 100) + ' %)</div>' : '') +
+        '<table class="ln-table"><thead><tr><th>Modul</th><th></th><th>1. Versuch</th><th>Abgeschlossen</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '<div class="ln-foot">' +
+        (startedAt ? '<div>Begonnen: ' + fmtTime(startedAt) + '</div>' : '') +
+        '<div>Nachweis erstellt: <strong id="ln-clock">' + fmtTime(Date.now(), true) + '</strong></div></div>' +
+        '</div>' +
+        '<p class="ln-hint">📸 Mach jetzt einen Screenshot von dieser Karte und gib ihn bei deiner Lehrkraft ab.</p>' +
+        '<button type="button" class="ln-close" onclick="closeNachweis()">Schließen</button>' +
+        '</div>';
+    document.body.appendChild(ov);
+    clearInterval(clockTimer);
+    clockTimer = setInterval(() => {
+        const c = document.getElementById('ln-clock');
+        if (c) c.textContent = fmtTime(Date.now(), true); else clearInterval(clockTimer);
+    }, 1000);
+}
+function closeNachweis() { clearInterval(clockTimer); closeOverlay('nachweis-overlay'); updateNameBar(); }
+
+(function initNachweis() {
+    if (!NACHWEIS) return;
+    const css = document.createElement('style');
+    css.textContent =
+        '.ln-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 25px 0;font-size:16px;color:#cbd5e1;}' +
+        '.ln-bar .ln-open-btn{background:#10b981;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:bold;cursor:pointer;}' +
+        '.ln-bar .ln-open-btn:hover{background:#059669;}' +
+        '.ln-link{background:none;border:none;color:#38bdf8;text-decoration:underline;cursor:pointer;font-size:15px;padding:0 4px;}' +
+        '.ln-overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:2000;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;}' +
+        '.ln-dialog{background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:26px;max-width:420px;width:100%;margin-top:6vh;color:#f8fafc;}' +
+        '.ln-dialog h2{margin:0 0 12px 0;font-size:24px;}' +
+        '.ln-dialog p{margin:0 0 10px 0;font-size:17px;line-height:1.5;}' +
+        '.ln-dialog .ln-small{font-size:15px;color:#94a3b8;}' +
+        '.ln-dialog label{display:block;margin:14px 0 4px 0;font-weight:bold;}' +
+        '.ln-dialog input{width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:8px;border:2px solid #475569;background:#0f172a;color:#f8fafc;}' +
+        '.ln-dialog input:focus{outline:none;border-color:#38bdf8;}' +
+        '.ln-msg{color:#f87171;min-height:22px;margin-top:10px;font-size:15px;}' +
+        '.ln-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}' +
+        '.ln-btns button,.ln-close{background:#38bdf8;color:#0f172a;border:none;border-radius:8px;padding:12px 20px;font-size:17px;font-weight:bold;cursor:pointer;}' +
+        '.ln-btns .ln-sec{background:transparent;color:#cbd5e1;border:1px solid #475569;}' +
+        '.ln-wrap{max-width:640px;width:100%;text-align:center;}' +
+        '.ln-card{background:linear-gradient(160deg,#1e3a8a 0%,#0f172a 70%);border:3px solid #38bdf8;border-radius:16px;padding:22px;color:#f8fafc;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.5);}' +
+        '.ln-card.ln-all{border-color:#fbbf24;background:linear-gradient(160deg,#7c2d92 0%,#0f172a 70%);}' +
+        '.ln-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:15px;color:#bae6fd;font-weight:bold;text-transform:uppercase;letter-spacing:.04em;}' +
+        '.ln-name{font-size:34px;font-weight:bold;margin:14px 0 14px 0;line-height:1.15;word-break:break-word;}' +
+        '.ln-progress{height:14px;background:#334155;border-radius:7px;overflow:hidden;}' +
+        '.ln-progress-fill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);}' +
+        '.ln-big{font-size:20px;font-weight:bold;margin:10px 0 4px 0;}' +
+        '.ln-score{font-size:17px;color:#e2e8f0;margin-bottom:6px;}' +
+        '.ln-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;}' +
+        '.ln-table th{text-align:left;color:#94a3b8;font-weight:normal;font-size:13px;padding:4px 6px;border-bottom:1px solid #475569;}' +
+        '.ln-table td{padding:6px;border-bottom:1px solid #334155;vertical-align:top;}' +
+        '.ln-table .ln-nr{white-space:nowrap;}' +
+        '.ln-table .ln-res{white-space:nowrap;text-align:center;}' +
+        '.ln-table .ln-time{font-size:13px;color:#cbd5e1;}' +
+        '.ln-table tr.ln-open td{color:#64748b;}' +
+        '.ln-foot{font-size:14px;color:#cbd5e1;line-height:1.6;}' +
+        '.ln-foot strong{color:#fbbf24;font-size:16px;}' +
+        '.ln-hint{color:#e2e8f0;font-size:17px;margin:16px 0 12px 0;line-height:1.5;}' +
+        '@media (max-width:520px){.ln-name{font-size:26px;}.ln-card{padding:16px;}.ln-table{font-size:13px;}.ln-table td,.ln-table th{padding:4px 3px;}' +
+        '.ln-table th:nth-child(2),.ln-table td:nth-child(2){display:none;}.ln-table .ln-time{font-size:12px;}}';
+    document.head.appendChild(css);
+
+    const bar = document.createElement('div');
+    bar.className = 'ln-bar';
+    bar.innerHTML = '<span id="ln-who"></span>' +
+        '<button type="button" class="ln-open-btn" onclick="showNachweis()">📄 Lernnachweis anzeigen</button>';
+    const anchor = document.querySelector('.save-bar') || document.querySelector('.progress-bar');
+    if (anchor) anchor.insertAdjacentElement('afterend', bar);
+
+    const badge = document.getElementById('badge');
+    if (badge) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ln-open-btn';
+        b.style.cssText = 'margin-top:20px;background:#fff;color:#7c2d92;border:none;border-radius:10px;padding:14px 22px;font-size:18px;font-weight:bold;cursor:pointer;';
+        b.textContent = '📄 Lernnachweis anzeigen';
+        b.onclick = showNachweis;
+        badge.appendChild(b);
+    }
+    updateNameBar();
+    if (!studentName) askName();
+})();
+
+    </script>
+</body>
+</html>
